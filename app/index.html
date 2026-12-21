@@ -2432,6 +2432,51 @@ a.gorow{flex-direction:column;align-items:flex-start;gap:2px}
 .crfr.won{--fc:var(--ok)}
 .crfr.won .crft polygon{fill:var(--ok)}
 .crfsw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0;background:var(--fc,var(--s1))}
+/* v38.2 finance */
+.frk{margin-bottom:12px}
+.frdates{margin:0 0 10px}
+.frf{margin-bottom:12px}
+.frf>summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.frg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:10px}
+.frc{display:inline-flex;align-items:center;gap:6px;margin:0 6px 6px 0;padding:4px 9px;border:1px solid var(--border);border-radius:999px;font-size:13px;cursor:pointer;background:var(--panel)}
+.frc.on{border-color:var(--accent);background:var(--accent-soft)}
+.frc input{margin:0}
+.frpl2{max-height:220px;overflow:auto}
+.frpl2 .frc{display:flex;border-radius:7px;margin:0 0 4px}
+.frpl td{padding:6px 8px}
+.frpl tr.frb td{font-weight:700;border-top:2px solid var(--border)}
+.frtab td,.frtab th{white-space:nowrap}
+.frcols{margin-bottom:12px;align-items:start}
+.frdash{display:block;margin:0 0 14px;color:var(--text);text-decoration:none}
+.frdash:hover{border-color:var(--accent)}
+.frdk{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:8px;font-size:13px;color:var(--muted)}
+.frdk b{color:var(--text);font-size:15px;margin-left:4px}
+@media (max-width:760px){ .frdates .btn{flex:1 1 30%} .frdates input.f{max-width:none!important;flex:1 1 40%} }
+.frqb{display:contents}
+.frqs{display:none;max-width:200px}
+html.aryo .frk>.kpi{border-top-color:var(--accent)!important}
+@media (max-width:760px){
+ .frqb{display:none} .frqs{display:block;flex:1 1 100%;max-width:none}
+ .frdates{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+ .frdates input.f,.frdates select.f{min-width:0;width:100%;max-width:none!important}
+ .frdates .frqs{grid-column:1/-1}
+ .grid.frk{grid-template-columns:1fr 1fr;gap:8px} .frk .kpi{padding:10px 12px;min-width:0} .frk .kpi .n{font-size:18px;overflow-wrap:anywhere} .frk .kpi .muted{font-size:12px}
+}
+/* v38.3 payroll tax (test mode) */
+.pttax{margin-bottom:12px}
+.ptnote{margin:10px 0;border:1px solid #c98a12;border-left:5px solid #c98a12;background:#fdf3dc;color:#4a3410;font-size:13.5px;line-height:1.45}
+html[data-theme="dark"] .ptnote{background:#33291a;color:#efe6d4;border-color:#7a5d24}
+.pttest{background:#c98a12;color:#fff;font-size:11px;vertical-align:middle;margin-left:6px}
+.pttab td,.pttab th{white-space:nowrap}
+.pttab tr.frb td{font-weight:700;border-top:2px solid var(--border)}
+.ptrs{display:flex;flex-direction:column;gap:8px}
+.ptr{display:grid;grid-template-columns:minmax(140px,1.4fr) minmax(150px,1.3fr) 90px minmax(130px,1.1fr) 120px 110px 64px;gap:6px;align-items:center}
+.ptin{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted)}
+.ptin input.f{min-width:0}
+@media (max-width:760px){ .ptr{grid-template-columns:1fr 1fr;padding:8px;border:1px solid var(--border);border-radius:8px} .ptr>input[name^=n_]{grid-column:1/-1} }
+/* v38.4 funnel: same value-column width on every row so all stages share one centre line */
+.crfr{grid-template-columns:minmax(110px,190px) minmax(0,1fr) 7em!important}
+@media (max-width:760px){ .crfr{grid-template-columns:minmax(84px,36%) minmax(0,1fr) 4.5em!important} .crfv{font-size:13px;overflow:hidden;text-overflow:ellipsis} }
 </style>
 </head>
 <body>
@@ -14051,6 +14096,161 @@ function agCarry(){ if(typeof V36_PRE!=="undefined"&&V36_PRE) return; if(!me||!a
 /* v38.1: CRM funnel - each stage its own colour (theme palette, light + dark), label swatch matches; Won stays green */
 const V38_FCOL=["var(--s1)","var(--s7)","var(--s5)","var(--s2)","var(--s4)","#8a6d3b","var(--sother)","var(--s3)"];
 { const _fc=crFunnelChart; crFunnelChart=function(D){ let i=0; return _fc.apply(this,arguments).replace(/<div class="crfr(?! won)([^"]*)"/g,(m,rest)=>`<div class="crfr${rest}" style="--fc:${V38_FCOL[(i++)%V38_FCOL.length]}"`).replace(/<span class="crfn">/g,'<span class="crfn"><span class="crfsw" aria-hidden="true"></span>'); }; }
+
+/* v38.2 finance: one set of numbers from the ledger, for one project, a filtered group of projects, or the whole company.
+   Company report: Dashboards › Company finance (#/finrep), people with acct.view. Project: Finance tab (project.financials). */
+function frQuick(k){ const t=todayStr(), y=t.slice(0,4), m=+t.slice(5,7), mm=n=>String(n).padStart(2,"0");
+  if(k==="month") return [t.slice(0,8)+"01",t];
+  if(k==="lmonth"){ const d=new Date(+y,m-2,1), e=new Date(+y,m-1,0); const f=x=>x.getFullYear()+"-"+mm(x.getMonth()+1)+"-"+mm(x.getDate()); return [f(d),f(e)]; }
+  if(k==="qtr"){ const q=Math.floor((m-1)/3)*3+1; return [y+"-"+mm(q)+"-01",t]; }
+  if(k==="ytd") return [y+"-01-01",t];
+  if(k==="12m") return [addDays(-365),t];
+  return ["0000-01-01","9999-12-31"]; }
+const FR_Q=[["month","This month"],["lmonth","Last month"],["qtr","This quarter"],["ytd","Year to date"],["12m","Last 12 months"],["all","All time"]];
+function frU(){ if(!ui.fr){ const [f,t]=frQuick("ytd"); ui.fr={q:"ytd",from:f,to:t,st:[],tags:[],pm:"",client:"",pids:[]}; } return ui.fr; }
+function frFiltered(F){ return !!(F.st.length||F.tags.length||F.pm||F.client||F.pids.length); }
+function frProjects(coId,F){ return db.projects.filter(p=>(p.companyId||"co1")===coId||compOf(p).id===coId).filter(p=>(!F.st.length||F.st.includes(p.status))&&(!F.tags.length||(p.tags||[]).some(t=>F.tags.includes(t)))&&(!F.pm||p.managerId===F.pm)&&(!F.client||String(p.client||"")===F.client)&&(!F.pids.length||F.pids.includes(p.id))); }
+/* which project a ledger line belongs to: its own tag, or the record behind its entry */
+function frLineProj(l){ if(l.proj) return l.proj; const k=l.k; if(!k||!l.rid) return ""; try{
+  if(k==="bill"||k==="scl"||k==="inv"||k==="use"||k==="ts") return (rec(k,l.rid)||{}).projectId||"";
+  if(k==="pay"){ const p=rec("pay",l.rid), i=p&&rec("inv",p.invoiceId); return i&&i.projectId||""; } }catch(e){} return ""; }
+function frAcctKind(coId){ const M={}; accts(coId).forEach(a=>{ M[a.no]={type:a.type,key:a.key||"",bank:!!a.bank,name:a.name}; }); return M; }
+/* compute: pset = null for the whole company, else a Set of project ids */
+function frCompute(coId,from,to,pset){ const B=accBuild(coId), M=frAcctKind(coId), A=k=>accA(coId,k), inS=l=>!pset||pset.has(frLineProj(l));
+  const T={rev:0,cos:0,opex:0,dep:0,int:0,itax:0,cin:0,cout:0,ar:0,hbr:0,ap:0,hbp:0,inv:0,invTax:0,cRev:0,cOpex:0,cDep:0,cInt:0,cItax:0}, by={};
+  const P=id=>by[id]||(by[id]={rev:0,cos:0,cin:0,cout:0,ar:0,ap:0,inv:0});
+  const ar=A("ar"), hbr=A("hbr"), ap=A("ap"), hbp=A("hbp");
+  B.L.forEach(l=>{ const a=M[l.a]||{type:"Expense",key:""}, v=l.d-l.c, pid=frLineProj(l), s=inS(l);
+    if(l.date<=to){ /* balances as of the end date */
+      if(l.a===ar||l.a===hbr){ if(s){ if(l.a===ar) T.ar+=v; else T.hbr+=v; } if(pid) P(pid).ar+=v; }
+      if(l.a===ap||l.a===hbp){ if(s){ if(l.a===ap) T.ap+=-v; else T.hbp+=-v; } if(pid) P(pid).ap+=-v; } }
+    if(l.date<from||l.date>to) return;
+    if(a.type==="Revenue"){ T.cRev+=-v; if(s){ T.rev+=-v; } if(pid) P(pid).rev+=-v; }
+    else if(a.type==="Cost of sales"){ if(s) T.cos+=v; if(pid) P(pid).cos+=v; }
+    else if(a.type==="Expense"){ const dep=a.key==="dep"||/depreciation|amortization/i.test(a.name), int=a.key==="int"||/interest/i.test(a.name), itax=a.key==="itax"||/income tax/i.test(a.name);
+      T.cOpex+=v; if(dep) T.cDep+=v; if(int) T.cInt+=v; if(itax) T.cItax+=v; if(!pset){ T.opex+=v; if(dep) T.dep+=v; if(int) T.int+=v; if(itax) T.itax+=v; } }
+    if(a.bank&&!/^(Opening balance|Bank transfer)/.test(l.src||"")){ if(s){ if(v>0) T.cin+=v; else T.cout+=-v; } if(pid){ if(v>0) P(pid).cin+=v; else P(pid).cout+=-v; } } });
+  recs("inv").forEach(i=>{ if(recCo("inv",i)!==coId) return; const posted=["Sent","Paid"].includes(i.status); if(!posted) return; const d=accPdate(i); if(d<from||d>to) return; const c=invCalc(i);
+    if(!pset||pset.has(i.projectId)){ T.inv+=c.gross; T.invTax+=c.tax; } if(i.projectId) P(i.projectId).inv+=c.gross; });
+  /* a group of projects carries its share of company overhead, by revenue */
+  T.share=pset?(T.cRev>0?Math.max(0,T.rev/T.cRev):0):1;
+  if(pset){ T.opex=T.cOpex*T.share; T.dep=T.cDep*T.share; T.int=T.cInt*T.share; T.itax=T.cItax*T.share; }
+  Object.keys(T).forEach(k=>T[k]=r2(T[k])); T.gp=r2(T.rev-T.cos); T.margin=T.rev?T.gp/T.rev:null; T.net=r2(T.gp-T.opex); T.ebitda=r2(T.net+T.dep+T.int+T.itax); T.arAll=r2(T.ar+T.hbr); T.apAll=r2(T.ap+T.hbp); T.cnet=r2(T.cin-T.cout);
+  Object.values(by).forEach(o=>Object.keys(o).forEach(k=>o[k]=r2(o[k]))); T.by=by; return T; }
+function frPct(x){ return x==null?"–":(x*100).toFixed(1)+"%"; }
+function frKpis(T,cur,full){ const m=v=>esc(money(v,cur)), col=v=>v<0?"var(--danger)":"";
+  return `<div class="grid g4 frk">${kpi("Invoiced",m(T.inv),`+ ${m(T.invTax)} tax`)}${kpi("Revenue",m(T.rev),"earned in the period")}${kpi("Gross profit",m(T.gp),`margin ${frPct(T.margin)}`,col(T.gp))}${full?kpi("Net profit",m(T.net),`EBITDA ${m(T.ebitda)}`,col(T.net)):kpi("Job cost",m(T.cos),"labour, materials, subs, equipment")}</div>
+  <div class="grid g4 frk">${kpi("Money owed to us (AR)",m(T.arAll),T.hbr?`incl. ${m(T.hbr)} holdback`:"as of the end date")}${kpi("We owe (AP)",m(T.apAll),T.hbp?`incl. ${m(T.hbp)} holdback`:"as of the end date")}${kpi("Cash in",m(T.cin),"received in the period")}${kpi("Cash out",m(T.cout),`net ${m(T.cnet)}`,col(T.cnet))}</div>`; }
+function frPL(T,cur,scopeTxt,full){ const m=v=>esc(money(v,cur)), R=(l,v,b,c)=>`<tr${b?' class="frb"':""}><td>${l}</td><td class="nr">${m(v)}</td><td class="nr muted">${T.rev&&c!==false?frPct(v/T.rev):""}</td></tr>`;
+  return `<div class="card"><h3 style="margin-top:0">Profit and loss <span class="muted" style="font-weight:400;font-size:13px">${esc(scopeTxt)}</span></h3><table class="t frpl"><tr><th></th><th class="nr">Amount</th><th class="nr">% of revenue</th></tr>
+   ${R("Revenue",T.rev,1)}${R("Job cost (cost of sales)",T.cos)}${R("Gross profit",T.gp,1)}
+   ${full?`${R(T.share<1?`Company overhead, ${frPct(T.share)} share by revenue`:"Overhead (operating expenses)",T.opex)}${R("Net profit",T.net,1)}<tr><td colspan="3" style="padding-top:10px"><span class="muted" style="font-size:12px">EBITDA = net profit + depreciation ${m(T.dep)} + interest ${m(T.int)}${T.itax?` + income tax ${m(T.itax)}`:""}</span></td></tr>${R("EBITDA",T.ebitda,1)}`:""}
+  </table>${full&&T.share<1?`<p class="muted" style="font-size:12px;margin:8px 0 0">Overhead isn't booked to projects, so a group of projects carries its share of company overhead in proportion to its revenue. Net profit and EBITDA for a group are estimates; the whole company's are from the books.</p>`:""}</div>`; }
+function frByTable(coId,list,T,cur){ const m=v=>esc(money(v,cur)); const rows=list.map(p=>{ const o=T.by[p.id]||{rev:0,cos:0,cin:0,cout:0,ar:0,ap:0,inv:0}; return {p,o,gp:r2(o.rev-o.cos)}; }).sort((a,b)=>b.o.rev-a.o.rev||a.p.number.localeCompare(b.p.number));
+  return `<div class="card" style="padding:0;overflow:auto"><div class="row" style="padding:12px 16px"><h3 style="margin:0">By project</h3><span class="muted" style="font-size:12.5px">${rows.length} project${rows.length===1?"":"s"}</span><div class="spacer"></div><button class="btn sm" data-act="frCsv">⤓ CSV</button></div>
+  ${rows.length?`<table class="t frtab"><tr><th>Project</th><th>Status</th><th class="nr">Invoiced</th><th class="nr">Revenue</th><th class="nr">Job cost</th><th class="nr">Gross profit</th><th class="nr">Margin</th><th class="nr">AR</th><th class="nr">AP</th><th class="nr">Cash in</th><th class="nr">Cash out</th></tr>
+  ${rows.map(({p,o,gp})=>`<tr><td><a href="#/project/${p.id}/finance">${esc(p.number)}</a> ${esc(p.name)}</td><td>${pjChip(p.status)}</td><td class="nr">${m(o.inv)}</td><td class="nr">${m(o.rev)}</td><td class="nr">${m(o.cos)}</td><td class="nr" style="${gp<0?"color:var(--danger)":""}">${m(gp)}</td><td class="nr">${o.rev?frPct(gp/o.rev):"–"}</td><td class="nr">${m(o.ar)}</td><td class="nr">${m(o.ap)}</td><td class="nr">${m(o.cin)}</td><td class="nr">${m(o.cout)}</td></tr>`).join("")}</table>`:`<div class="empty"><p>No projects match these filters.</p><button class="btn sm" data-act="frClear">Clear filters</button></div>`}</div>`; }
+function frDates(F){ return `<div class="row frdates" style="flex-wrap:wrap;gap:6px"><input class="f" type="date" value="${esc(F.from>"0001"?F.from:"")}" data-change="frFrom" aria-label="From" style="max-width:160px"><span class="muted">to</span><input class="f" type="date" value="${esc(F.to<"9999"?F.to:"")}" data-change="frTo" aria-label="To" style="max-width:160px"><span class="frqb">${FR_Q.map(([k,l])=>`<button class="btn sm${F.q===k?" primary":""}" data-act="frQ" data-q="${k}">${esc(l)}</button>`).join("")}</span><select class="f frqs" data-change="frQs" aria-label="Period"><option value="">Custom dates</option>${FR_Q.map(([k,l])=>`<option value="${k}"${F.q===k?" selected":""}>${esc(l)}</option>`).join("")}</select></div>`; }
+function frChk(name,val,on,label){ return `<label class="frc${on?" on":""}"><input type="checkbox" data-change="frTog" data-n="${name}" value="${esc(val)}" ${on?"checked":""}>${label}</label>`; }
+function frFilters(coId,F){ const all=db.projects.filter(p=>compOf(p).id===coId), sts=[...new Set(PROJECT_STATUS.concat(all.map(p=>p.status)).filter(Boolean))].filter(s=>all.some(p=>p.status===s)), tg=tagsAll().filter(t=>all.some(p=>(p.tags||[]).includes(t.id))),
+    pms=[...new Set(all.map(p=>p.managerId).filter(Boolean))], cls=[...new Set(all.map(p=>p.client).filter(Boolean))].sort(), n=frFiltered(F);
+  return `<details class="card frf"${ui.frOpen||n?" open":""}><summary><b>Filters</b> <span class="muted">${n?esc(frScope(coId,F)):"whole company"}</span>${n?` <button class="btn sm" data-act="frClear">Clear</button>`:""}</summary>
+   <div class="frg"><div><div class="l">Status</div>${sts.map(s=>frChk("st",s,F.st.includes(s),esc(s))).join("")||'<span class="muted">–</span>'}</div>
+   <div><div class="l">Tags</div>${tg.map(t=>frChk("tags",t.id,F.tags.includes(t.id),tagChip(t))).join("")||'<span class="muted">No tags on projects yet</span>'}</div>
+   <div><label class="l" for="frpm">Project manager</label><select class="f" id="frpm" data-change="frPm"><option value="">Anyone</option>${pms.map(u=>`<option value="${esc(u)}"${F.pm===u?" selected":""}>${esc(userName(u)||u)}</option>`).join("")}</select>
+     <label class="l" for="frcl">Client</label><select class="f" id="frcl" data-change="frCl"><option value="">Any client</option>${cls.map(c=>`<option${F.client===c?" selected":""}>${esc(c)}</option>`).join("")}</select></div>
+   <div><div class="l">Projects</div><div class="frpl2">${all.map(p=>frChk("pids",p.id,F.pids.includes(p.id),`${esc(p.number)} <span class="muted">${esc(p.name)}</span>`)).join("")}</div></div></div></details>`; }
+function frScope(coId,F){ if(!frFiltered(F)) return "Whole company"; const L=frProjects(coId,F); return L.length===1?`${L[0].number} ${L[0].name}`:`${L.length} projects`; }
+function frRange(F){ return F.q==="all"?"all time":`${fdate(F.from)} – ${fdate(F.to)}`; }
+function finRepView(){ if(!can("acct.view")) return noAccess(); const coId=accCo(), F=frU(), cur=accCur(coId), filt=frFiltered(F), list=frProjects(coId,F), T=frCompute(coId,F.from,F.to,filt?new Set(list.map(p=>p.id)):null), sc=frScope(coId,F);
+  ui.frLast={coId,list,T,F,cur,sc};
+  return `<div class="page-h"><h1>Company finance</h1><span class="muted">${esc(accComp(coId).name)} · ${esc(sc)} · ${esc(frRange(F))}</span></div>
+  ${frDates(F)}${frFilters(coId,F)}${frKpis(T,cur,true)}<div class="grid g2 frcols">${frPL(T,cur,sc,true)}<div class="card"><h3 style="margin-top:0">Cash flow</h3><table class="t frpl"><tr><td>Cash in (payments received)</td><td class="nr">${esc(money(T.cin,cur))}</td></tr><tr><td>Cash out (bills, subs${filt?"":", payroll, overhead"})</td><td class="nr">${esc(money(-T.cout,cur))}</td></tr><tr class="frb"><td>Net cash flow</td><td class="nr" style="${T.cnet<0?"color:var(--danger)":""}">${esc(money(T.cnet,cur))}</td></tr></table>
+   <p class="muted" style="font-size:12px;margin:8px 0 0">All figures come from the same books as Finance › Accounting${filt?". For a group of projects, cash and balances count only items booked to those projects":""}. Not a substitute for your accountant's statements.</p></div></div>
+  ${frByTable(coId,list,T,cur)}`; }
+function projFinView(p){ if(!can("project.financials")) return noAccess(); const coId=compOf(p).id, F=ui.frP||(ui.frP={q:"all",from:"0000-01-01",to:"9999-12-31"}), cur=accCur(coId), T=frCompute(coId,F.from,F.to,new Set([p.id])), full=can("acct.view");
+  return `${frDates(F).replace(/data-change="frFrom"/,'data-change="frFrom" data-p="1"').replace(/data-change="frTo"/,'data-change="frTo" data-p="1"').replace(/data-act="frQ"/g,'data-act="frQ" data-p="1"').replace('data-change="frQs"','data-change="frQs" data-p="1"')}${frKpis(T,cur,full)}<div class="grid g2 frcols">${frPL(T,cur,`${p.number} · ${frRange(F)}`,full)}<div class="card"><h3 style="margin-top:0">This project</h3><table class="t frpl"><tr><td>Contract value</td><td class="nr">${esc(money(+p.value||0,cur))}</td></tr><tr><td>Invoiced so far in the period</td><td class="nr">${esc(money(T.inv,cur))}</td></tr><tr><td>Left to invoice (contract − all invoiced)</td><td class="nr">${esc(money(r2((+p.value||0)-frCompute(coId,"0000-01-01","9999-12-31",new Set([p.id])).inv),cur))}</td></tr><tr class="frb"><td>Net cash on the job</td><td class="nr" style="${T.cnet<0?"color:var(--danger)":""}">${esc(money(T.cnet,cur))}</td></tr></table>
+   ${can("acct.view")?`<p style="margin:10px 0 0"><a href="#/finrep" data-act="frOnly" data-id="${p.id}">Compare with other projects in Company finance ›</a></p>`:""}</div></div>`; }
+PTABS.splice(Math.max(1,PTABS.findIndex(t=>t[0]==="cost")),0,["finance","Finance","project.financials"]);
+if(typeof PT_GROUPS!=="undefined"){ const g=PT_GROUPS.find(x=>x[0]==="Money"); if(g&&!g[1].includes("finance")) g[1].unshift("finance"); }
+{ const _ps=projectSubView; projectSubView=function(p,tab){ if(tab!=="finance") return _ps(p,tab); const head=`<div class="page-h"><a href="#/projects" class="muted" style="text-decoration:none">${esc(T("projects"))}</a><span class="muted">/</span><h1>${esc(p.number)} · ${esc(p.name)}</h1>${pjChip(p.status)}</div>${projTabs(p,tab)}`; let b; try{ b=projFinView(p); }catch(e){ console.error(e); b=`<div class="card">Couldn't show the finance numbers: ${esc(e.message)}</div>`; } return head+b; }; }
+{ const _ng=navGroups; navGroups=function(){ const G=_ng(); if(G.dashboards&&!G.dashboards.secs.some(s=>s[0]==="finrep")) G.dashboards.secs.splice(1,0,["finrep","Company finance","#/finrep",!!me&&can("acct.view")&&modOn("finance")]); return G; }; }
+{ const _nw=navWhere; navWhere=function(parts){ parts=parts||[]; if(parts[0]==="finrep") return ["dashboards","finrep"]; return _nw(parts); }; }
+{ const _pg=pageView; pageView=function(parts,q){ if(parts&&parts[0]==="finrep"){ let h; try{ h=finRepView(); }catch(e){ console.error(e); h=`<div class="card empty"><p>Something went wrong showing Company finance.</p><p class="muted">${esc(e.message||String(e))}</p></div>`; } let s=""; try{ s=secNav(parts); }catch(e){} if(!s) return h; const i=h.indexOf('<div class="page-h'); return i<0?s+h:h.slice(0,i)+s+h.slice(i); } return _pg(parts,q); }; }
+/* the admin dashboard shows the company numbers at the top */
+{ const _dv=dashboardView; dashboardView=function(id){ const h=_dv(id); if(!me||!can("acct.view")||!modOn("finance")) return h; let c=""; try{ const coId=accCo(), [f,t]=frQuick("ytd"), T=frCompute(coId,f,t,null), cur=accCur(coId), m=v=>esc(money(v,cur));
+    c=`<a class="card frdash" href="#/finrep"><div class="row"><b>Company finance · year to date</b><div class="spacer"></div><span class="muted">Open report and filters ›</span></div><div class="frdk"><span>Revenue <b>${m(T.rev)}</b></span><span>Gross profit <b>${m(T.gp)}</b> <small>${frPct(T.margin)}</small></span><span>EBITDA <b>${m(T.ebitda)}</b></span><span>Net profit <b>${m(T.net)}</b></span><span>AR <b>${m(T.arAll)}</b></span><span>AP <b>${m(T.apAll)}</b></span><span>Net cash <b>${m(T.cnet)}</b></span></div></a>`; }catch(e){ console.error(e); return h; }
+  const i=h.indexOf("</div>",h.indexOf('<div class="page-h')); return i<0?c+h:h.slice(0,i+6)+c+h.slice(i+6); }; }
+Object.assign(ACT,{
+  frQ(el){ const F=el.dataset.p?ui.frP:frU(), [f,t]=frQuick(el.dataset.q); F.q=el.dataset.q; F.from=f; F.to=t; render(); },
+  frClear(el,ev){ if(ev&&ev.preventDefault) ev.preventDefault(); const F=frU(); F.st=[]; F.tags=[]; F.pm=""; F.client=""; F.pids=[]; render(); },
+  frOnly(el){ const F=frU(); F.st=[]; F.tags=[]; F.pm=""; F.client=""; F.pids=[el.dataset.id]; ui.frOpen=1; location.hash="#/finrep"; },
+  frCsv(){ const L=ui.frLast; if(!L) return; const rows=[["Project","Name","Status","Invoiced","Revenue","Job cost","Gross profit","Margin %","AR","AP","Cash in","Cash out"]];
+    L.list.forEach(p=>{ const o=L.T.by[p.id]||{rev:0,cos:0,cin:0,cout:0,ar:0,ap:0,inv:0}, gp=r2(o.rev-o.cos); rows.push([p.number,p.name,p.status,o.inv,o.rev,o.cos,gp,o.rev?r2(gp/o.rev*100):"",o.ar,o.ap,o.cin,o.cout]); });
+    const T=L.T; rows.push([],["Scope",L.sc],["Period",frRange(L.F)],["Revenue",T.rev],["Job cost",T.cos],["Gross profit",T.gp],["Overhead"+(T.share<1?" (share by revenue)":""),T.opex],["Net profit",T.net],["EBITDA",T.ebitda],["AR",T.arAll],["AP",T.apAll],["Cash in",T.cin],["Cash out",T.cout]);
+    download(`opp2c-finance-${todayStr()}.csv`,"text/csv",toCsv(rows)); } });
+Object.assign(CHANGE,{
+  frFrom(el){ const F=el.dataset.p?ui.frP:frU(); F.from=el.value||"0000-01-01"; F.q=""; render(); },
+  frTo(el){ const F=el.dataset.p?ui.frP:frU(); F.to=el.value||"9999-12-31"; F.q=""; render(); },
+  frTog(el){ const F=frU(), a=F[el.dataset.n]; const i=a.indexOf(el.value); if(el.checked&&i<0) a.push(el.value); if(!el.checked&&i>=0) a.splice(i,1); ui.frOpen=1; render(); },
+  frQs(el){ if(!el.value) return; ACT.frQ({dataset:{q:el.value,p:el.dataset.p}}); },
+  frPm(el){ frU().pm=el.value; ui.frOpen=1; render(); },
+  frCl(el){ frU().client=el.value; ui.frOpen=1; render(); } });
+
+/* v38.3 payroll tax estimate, TEST MODE (Armin 2026-12-21). Rates and limits are typed by the company; nothing is built in
+   (provinces and states differ). Result is an estimate for the customer's accountant or payroll system. No SIN anywhere. */
+{ const p=ACC_TABS.find(t=>t[0]==="payroll"); if(p) p[1]="Payroll"; }
+const PT_WHO=[["emp","Employee pays"],["er","Company pays"]];
+const PT_BASE=[["gross","of all gross"],["over","of gross over exempt"]];
+function ptCfg(coId){ const c=accCfg(coId); if(!c.payTax) c.payTax={rules:[]}; if(!Array.isArray(c.payTax.rules)) c.payTax.rules=[]; return c.payTax; }
+/* one rule on one person's gross for the period */
+function ptAmt(r,g){ const rate=(+r.rate||0)/100; if(!rate||!(g>0)) return 0; let base=g; if(r.base==="over") base=Math.max(0,g-(+r.exempt||0)); let a=r2(base*rate); if(+r.max>0) a=Math.min(a,+r.max); return r2(a); }
+function ptRows(coId,P){ const R=ptCfg(coId).rules.filter(r=>r.on!==false&&r.name), rows=phRows(coId,P,"emp");
+  return {R,rows:rows.map(g=>{ const gross=r2((+g.regPay||0)+(+g.otPay||0)); const d=R.map(r=>ptAmt(r,gross)); const ded=r2(R.reduce((s,r,i)=>s+(r.who==="emp"?d[i]:0),0)), er=r2(R.reduce((s,r,i)=>s+(r.who==="er"?d[i]:0),0));
+    return {g,gross,d,ded,er,net:r2(gross-ded)}; })}; }
+const PT_NOTE=`<div class="card ptnote" role="note"><b>⚠ Test mode: estimates only, not for running real payroll.</b> <span>Tax and deduction rates are what your company typed below. OPP2C doesn't check them against CRA, provincial or state tables, annual maximums or tax credits. Your payroll system or accountant does the real pay and remittances. Not tax advice.</span></div>`;
+function ptCard(coId){ const P=phU(), cur=accCur(coId), {R,rows}=ptRows(coId,P), ed=can("acct.edit")||can("payroll"), m=v=>esc(money(v,cur)), er=R.filter(r=>r.who==="er"), em=R.filter(r=>r.who!=="er");
+  const tot=f=>r2(rows.reduce((s,x)=>s+f(x),0));
+  return `<div class="card pttax"><div class="row" style="flex-wrap:wrap;gap:8px"><h3 style="margin:0">Tax and deductions <span class="chip pttest">TEST MODE</span></h3><div class="spacer"></div>${ed?`<button class="btn sm" data-act="ptEdit">Tax rates</button>`:""}${rows.length&&R.length?`<button class="btn sm" data-act="ptCsv">⬇ CSV</button>`:""}</div>
+  ${PT_NOTE}
+  ${!R.length?`<div class="empty" style="padding:18px"><p>No tax or deduction rates yet.</p><p class="muted" style="font-size:13px">Type the rates your accountant gives you (for example income tax, pension, employment insurance, workers' comp). Each company and province or state is different, so nothing is filled in for you.</p>${ed?`<button class="btn sm primary" data-act="ptEdit">＋ Add tax rates</button>`:""}</div>`
+   :!rows.length?`<p class="muted">No approved hours in this period.</p>`
+   :`<div style="overflow:auto"><table class="t pttab"><tr><th>Employee</th><th class="nr">Gross</th>${em.map(r=>`<th class="nr">${esc(r.name)}</th>`).join("")}<th class="nr">Total deductions</th><th class="nr">Net pay (estimate)</th>${er.map(r=>`<th class="nr muted">${esc(r.name)} <small>(company)</small></th>`).join("")}</tr>
+   ${rows.map(x=>`<tr><td>${esc(x.g.emp)}</td><td class="nr">${x.gross?m(x.gross):'<span class="muted">no rate</span>'}</td>${R.map((r,i)=>r.who==="er"?"":`<td class="nr">${m(x.d[i])}</td>`).join("")}<td class="nr">${m(x.ded)}</td><td class="nr"><b>${m(x.net)}</b></td>${R.map((r,i)=>r.who==="er"?`<td class="nr muted">${m(x.d[i])}</td>`:"").join("")}</tr>`).join("")}
+   <tr class="frb"><td>Total</td><td class="nr">${m(tot(x=>x.gross))}</td>${R.map((r,i)=>r.who==="er"?"":`<td class="nr">${m(tot(x=>x.d[i]))}</td>`).join("")}<td class="nr">${m(tot(x=>x.ded))}</td><td class="nr">${m(tot(x=>x.net))}</td>${R.map((r,i)=>r.who==="er"?`<td class="nr muted">${m(tot(x=>x.d[i]))}</td>`:"").join("")}</tr></table></div>
+   <p class="muted" style="font-size:12px;margin:8px 0 0">Gross = regular hours × pay rate + overtime hours × pay rate × OT factor. Each rule is worked out on this period's gross only.</p>`}</div>`; }
+{ const _pv=phView; phView=function(coId){ let h=_pv(coId); if(!can("payroll")) return h;
+  h=h.replace("No tax, CPP, EI, T4 or HST amounts are worked out here.","Tax and deductions further down are a test-mode estimate from rates you type.");
+  let c=""; try{ c=ptCard(coId); }catch(e){ console.error(e); c=`<div class="card">Couldn't work out the tax estimate: ${esc(e.message)}</div>`; }
+  const i=h.lastIndexOf('<div class="card"><div class="row" style="flex-wrap:wrap"><h3 style="margin:0">Export</h3>'); return i<0?h+c:h.slice(0,i)+c+h.slice(i); }; }
+function ptRuleRow(r,i){ return `<div class="ptr" data-i="${i}"><input class="f" name="n_${i}" value="${esc(r.name||"")}" placeholder="Name, e.g. Income tax" aria-label="Name" maxlength="40">
+  <select class="f" name="w_${i}" aria-label="Who pays">${PT_WHO.map(([k,l])=>`<option value="${k}"${(r.who||"emp")===k?" selected":""}>${esc(l)}</option>`).join("")}</select>
+  <label class="ptin"><input class="f" name="r_${i}" type="number" step="0.001" min="0" max="100" value="${esc(r.rate??"")}" aria-label="Rate percent"><span>%</span></label>
+  <select class="f" name="b_${i}" aria-label="Of">${PT_BASE.map(([k,l])=>`<option value="${k}"${(r.base||"gross")===k?" selected":""}>${esc(l)}</option>`).join("")}</select>
+  <label class="ptin"><span>exempt</span><input class="f" name="x_${i}" type="number" step="0.01" min="0" value="${esc(r.exempt??"")}" aria-label="Exempt amount per period"></label>
+  <label class="ptin"><span>max</span><input class="f" name="m_${i}" type="number" step="0.01" min="0" value="${esc(r.max??"")}" aria-label="Most per period"></label>
+  <label class="ptin"><input type="checkbox" name="o_${i}" ${r.on!==false?"checked":""}><span>use</span></label></div>`; }
+Object.assign(ACT,{
+  ptEdit(){ const coId=accCo(), C=ptCfg(coId), L=C.rules.map(r=>Object.assign({},r)); const n=Math.max(L.length+2,4); while(L.length<n) L.push({who:"emp",base:"gross"});
+    openModal({title:"Tax and deduction rates (test mode)",ok:"Save rates",wide:true,body:`${PT_NOTE}<p class="muted" style="font-size:13px">One line per tax or deduction, as your accountant or the government tables give them for your province or state. "Exempt" is an amount per pay period that isn't taxed; "max" is the most taken in one period. Leave a name empty to remove the line.</p><div class="ptrs">${L.map(ptRuleRow).join("")}</div><div class="err" id="ferr"></div>`,
+      onSubmit:fd=>{ const out=[]; for(let i=0;i<n;i++){ const name=String(fd.get("n_"+i)||"").trim(); if(!name) continue; const rate=fd.get("r_"+i); if(rate===""||!isFinite(+rate)||+rate<0||+rate>100){ $("#ferr").textContent=`Type a rate from 0 to 100 for ${name}.`; return false; }
+        out.push({id:(C.rules[i]&&C.rules[i].id)||uid("pt"),name,who:fd.get("w_"+i)==="er"?"er":"emp",rate:+rate,base:fd.get("b_"+i)==="over"?"over":"gross",exempt:fd.get("x_"+i)===""?"":+fd.get("x_"+i)||0,max:fd.get("m_"+i)===""?"":+fd.get("m_"+i)||0,on:fd.get("o_"+i)==="on"}); }
+        C.rules=out; audit("company",coId,"payroll tax rates changed",out.map(r=>`${r.name} ${r.rate}%`).join(", ")||"(none)"); save(); ui.modal=null; render(); return false; }}); },
+  ptCsv(){ const coId=accCo(), P=phU(), {R,rows}=ptRows(coId,P); const H=["Employee","Employee ID","Regular hours","Overtime hours","Gross"].concat(R.map(r=>r.name+(r.who==="er"?" (company)":""))).concat(["Total deductions","Net pay (estimate)","Period start","Period end","Note"]);
+    const D=rows.map(x=>[x.g.emp,x.g.payId,x.g.reg,x.g.ot,x.gross].concat(x.d).concat([x.ded,x.net,P.from,P.to,"TEST MODE estimate from company-entered rates; not for real payroll"]));
+    download(`opp2c-payroll-tax-estimate-${P.from}-${P.to}.csv`,"text/csv",toCsv([H].concat(D))); } });
+
+/* v38.4 photos: every new photo is stored at most 1920 px on the long side (full-HD sharp on desktop), WebP where the browser
+   can make it, else JPEG 0.82; small photos are left alone. Camera metadata (incl. GPS in the file) is dropped by the re-encode. */
+const PH_MAX=1920, PH_Q=0.82;
+shrinkImg=async function(f){ if(!f||!/jpe?g|png|webp|heic|heif/i.test(f.type||"")||!window.createImageBitmap) return f;
+  let bm; try{ bm=await createImageBitmap(f,{imageOrientation:"from-image"}); }catch(e){ try{ bm=await createImageBitmap(f); }catch(_){ return f; } }
+  const s=Math.min(1,PH_MAX/Math.max(bm.width,bm.height)); if(s===1&&f.size<450*1024) return f;
+  const c=document.createElement("canvas"); c.width=Math.round(bm.width*s); c.height=Math.round(bm.height*s); const x=c.getContext("2d"); x.imageSmoothingQuality="high"; if(!/png|webp/i.test(f.type)){ x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); } x.drawImage(bm,0,0,c.width,c.height); try{ bm.close&&bm.close(); }catch(e){}
+  const tb=(t,q)=>new Promise(res=>{ try{ c.toBlob(res,t,q); }catch(e){ res(null); } });
+  let b=await tb("image/webp",PH_Q); if(!b||b.type!=="image/webp") b=await tb("image/jpeg",PH_Q);
+  if(!b) return f; if(b.size>=f.size&&s===1) return f;
+  try{ return new File([b],String(f.name||"photo").replace(/\.[^.]+$/,"")+(b.type==="image/webp"?".webp":".jpg"),{type:b.type}); }catch(e){ return b; } };
 
 
 /* ===================== Events ===================== */

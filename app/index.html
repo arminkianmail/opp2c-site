@@ -2424,6 +2424,14 @@ a.gorow{flex-direction:column;align-items:flex-start;gap:2px}
  .v38sn{flex-direction:column}
 }
 @media print{.v38bulk,.v38pager,.v38ck,.v38ff,.v38miss{display:none!important}}
+/* v38.1: agreement box readable in light + dark (was undefined --card -> white bg with light text) */
+.agterms{background:var(--panel2);border-color:var(--border);color:var(--text)}
+.agterms h4,.agterms p{color:var(--text)}
+/* v38.1 funnel colours */
+.crft polygon,.crft .crfb{fill:var(--fc,var(--s1));background:var(--fc,var(--s1))}
+.crfr.won{--fc:var(--ok)}
+.crfr.won .crft polygon{fill:var(--ok)}
+.crfsw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0;background:var(--fc,var(--s1))}
 </style>
 </head>
 <body>
@@ -14028,6 +14036,21 @@ function v38mig(d){ if(!d||!d.ops) return d; const S=d.ops.sys||(d.ops.sys={}); 
   return d; }
 { const _mg=migrate; migrate=function(d){ const r=_mg.apply(this,arguments)||d; try{ v38mig(r); }catch(e){ console.error(e); } return r; }; }
 { const _sd=seed; seed=function(){ const r=_sd.apply(this,arguments); try{ v38mig(r||db); }catch(e){ console.error(e); } return r; }; }
+
+/* v38.1: agreement shows once. Accepting on the device screen (before sign-in) also counts for the person who signs in
+   next in this tab: their name, time and version are recorded on their user with an audit line. Flag is used once. */
+const AG_SESS="opp2c.agreeSess";
+document.addEventListener("submit",ev=>{ const f=ev.target; if(!f||!f.dataset||f.dataset.submit!=="agree"||f.dataset.k!=="device") return; const ok=f.querySelector("#agok"); if(!ok||!ok.checked) return; if(me&&agUserOk(me)) return;
+  try{ sessionStorage.setItem(AG_SESS,JSON.stringify({v:AGREE_V,at:nowIso()})); }catch(e){} render(); },true);
+function agCarry(){ if(typeof V36_PRE!=="undefined"&&V36_PRE) return; if(!me||!agDevOk()) return; if(agUserOk(me)){ try{ sessionStorage.removeItem(AG_SESS); }catch(e){} return; } let s=null; try{ s=JSON.parse(sessionStorage.getItem(AG_SESS)||"null"); }catch(e){}
+  if(!s||s.v!==AGREE_V) return; try{ sessionStorage.removeItem(AG_SESS); }catch(e){}
+  const u=(db&&db.users||[]).find(x=>x.id===me.id)||me; u.agree={v:AGREE_V,at:s.at}; if(u!==me) me.agree=u.agree;
+  audit("user",me.id,"accepted agreement",`${me.name}: version ${AGREE_V} (accepted on this device just before signing in, ${s.at})`); save(); }
+{ const _rn2=renderNow; renderNow=function(){ try{ agCarry(); }catch(e){ console.error(e); } return _rn2.apply(this,arguments); }; }
+
+/* v38.1: CRM funnel - each stage its own colour (theme palette, light + dark), label swatch matches; Won stays green */
+const V38_FCOL=["var(--s1)","var(--s7)","var(--s5)","var(--s2)","var(--s4)","#8a6d3b","var(--sother)","var(--s3)"];
+{ const _fc=crFunnelChart; crFunnelChart=function(D){ let i=0; return _fc.apply(this,arguments).replace(/<div class="crfr(?! won)([^"]*)"/g,(m,rest)=>`<div class="crfr${rest}" style="--fc:${V38_FCOL[(i++)%V38_FCOL.length]}"`).replace(/<span class="crfn">/g,'<span class="crfn"><span class="crfsw" aria-hidden="true"></span>'); }; }
 
 
 /* ===================== Events ===================== */

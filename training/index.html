@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training videos | OPP2C</title>
+<meta name="description" content="Short OPP2C training videos for each job in a construction company.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0A2342">
+<link rel="stylesheet" href="/site.css">
+<style>
+main{padding:52px 0 90px;min-height:70vh}h1{font-size:clamp(36px,4.6vw,54px);font-weight:700}.lead{color:var(--muted);margin:12px 0 30px;max-width:40em}
+.g{display:grid;grid-template-columns:1fr minmax(320px,400px);gap:36px;align-items:start}
+.pl{position:relative;aspect-ratio:16/9;background:var(--navy);color:#fff;border-radius:12px;overflow:hidden;display:grid;place-items:center;text-align:center}.pl video{position:absolute;inset:0;width:100%;height:100%}.pl p{font-size:20px;padding:20px}
+.now{font:600 26px/1.2 PlexC,sans-serif;margin:18px 0 2px}.m{color:var(--muted);font-size:15.5px}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}li{border-bottom:1px solid var(--line)}li button{display:grid;grid-template-columns:1fr auto;gap:0 14px;width:100%;text-align:left;border:0;background:none;padding:13px 12px;font:inherit;color:inherit;cursor:pointer}li button:hover{background:var(--bg)}li button[aria-current]{background:#E3EDFD}li b{font-weight:600}li .n{color:var(--muted);font-variant-numeric:tabular-nums}li .m{grid-column:1}
+@media (max-width:900px){.g{grid-template-columns:1fr}main{padding-top:30px}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <a class="logo" href="/"><i></i>OPP2C</a>
+  <nav aria-label="Main"><a href="/#watch">Demo video</a><a href="/#inside">What's inside</a><a href="/training/" aria-current="page">Training</a><a href="/#demo">Request a demo</a></nav>
+  <a class="btn login" href="https://app.opp2c.com/">Log in</a>
+</div></header>
+<main><div class="w">
+  <h1>Training videos</h1><p class="lead">Start with the first one, then pick the videos for your job. Every video has captions.</p>
+  <div class="g"><div><div class="pl" id="pl"></div><p class="now" id="now"></p><p class="m" id="who"></p></div><ol id="l"></ol></div>
+</div></main>
+<footer><div class="w"><a class="logo" href="/"><i></i>OPP2C</a><a href="mailto:akian@opp2c.com">akian@opp2c.com</a><span>&copy; 2026 OPP2C</span></div></footer>
+<script src="/videos.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), T = window.OPP2C_VIDEOS.training;
+  const el = (t, a, ...k) => { const e = document.createElement(t); Object.assign(e, a || {}); e.append(...k); return e; };
+  function pick(i, play) {
+    const v = T[i]; [...$("l").querySelectorAll("button")].forEach((b, j) => j === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
+    $("now").textContent = v.title; $("who").textContent = v.who + " · " + v.time;
+    if (!v.file) { $("pl").replaceChildren(el("p", {}, "This video is coming soon.")); return; }
+    const p = el("video", { src: v.file, controls: true, preload: "metadata", playsInline: true }); $("pl").replaceChildren(p);
+    p.addEventListener("ended", () => { if (T[i + 1] && T[i + 1].file) pick(i + 1, true); }); if (play) p.play().catch(() => {});
+    if (play && innerWidth <= 900) $("pl").scrollIntoView({ block: "start" });
+  }
+  T.forEach((v, i) => { const b = el("button", { type: "button" }, el("b", {}, v.title), el("span", { className: "n" }, v.time), el("span", { className: "m" }, v.who + (v.file ? "" : " · coming soon"))); b.onclick = () => pick(i, true); $("l").append(el("li", {}, b)); });
+  pick(0);
+})();
+</script>
+</body>
+</html>

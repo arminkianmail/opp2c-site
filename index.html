@@ -3,37 +3,147 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OPP2C | Construction ERP for contractors</title>
-<meta name="description" content="OPP2C: construction ERP for contractors. CRM, bids, projects, field, finance and equipment in one place.">
+<title>OPP2C | Construction software for contractors</title>
+<meta name="description" content="OPP2C is construction software for contractors: CRM, bids, projects, site work, finance and equipment in one place. Request a demo.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0b1f3a">
+<meta name="theme-color" content="#0A2342">
+<link rel="stylesheet" href="/site.css">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0b1f3a;color:#fff;min-height:100vh;display:flex;flex-direction:column;
- background-image:linear-gradient(rgba(90,169,230,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(90,169,230,.08) 1px,transparent 1px);background-size:32px 32px}
-header{display:flex;align-items:center;gap:12px;padding:20px 28px}
-header img{width:36px;height:36px}
-header b{font-size:22px;letter-spacing:1px}
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px}
-h1{font-size:clamp(36px,7vw,60px);margin:0 0 12px;letter-spacing:2px}
-p{font-size:19px;color:#cfd8e3;max-width:620px;margin:0 auto 14px;line-height:1.5}
-.cta{display:inline-block;margin-top:18px;padding:14px 28px;border-radius:8px;background:#5aa9e6;color:#0b1f3a;font-weight:700;font-size:18px;text-decoration:none}
-.cta:hover{background:#7dbcec}
-.note{margin-top:22px;max-width:560px;font-size:14px;color:#ffd27a;background:rgba(255,210,122,.08);border:1px solid rgba(255,210,122,.35);border-radius:8px;padding:12px 16px;line-height:1.5}
-ul{list-style:none;padding:0;margin:26px auto 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:700px}
-li{border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:6px 14px;font-size:14px;color:#cfd8e3}
-footer{padding:18px;text-align:center;font-size:13px;color:#8fa3bb}
+.hero{background:var(--navy);color:#fff;padding:52px 0 120px}
+.hero .w{display:grid;grid-template-columns:1fr minmax(380px,460px);gap:72px;align-items:start}
+.hero h1{font-size:clamp(42px,5.6vw,72px);font-weight:700;letter-spacing:-.01em;line-height:1.02;margin-top:26px}
+.hero .lead{font-size:20px;color:#D4E0EF;max-width:32em;margin-top:22px}
+.next{margin:34px 0 0;padding:0;list-style:none;max-width:31em;border-top:1px solid #2C4C74}.next li{padding:13px 0;border-bottom:1px solid #2C4C74;color:#D4E0EF}.next b{color:#fff;font-weight:600}
+form{background:#fff;color:var(--text);border-radius:12px;padding:26px}
+form h2{font-size:29px}form .sub{color:var(--muted);font-size:15.5px;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+label{display:block;font-weight:600;font-size:14.5px;margin:14px 0 5px}label span{font-weight:400;color:var(--muted)}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #9FB0C6;border-radius:7px;background:#fff;color:var(--text);font:16px/1.4 Plex,system-ui,sans-serif}textarea{min-height:74px;resize:vertical;display:block}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}[aria-invalid=true]{border-color:var(--bad)}
+form .err{min-height:0;margin-top:10px}form .btn{width:100%;margin-top:14px;min-height:50px}form .fine{font-size:13.5px;color:var(--muted);margin-top:12px}
+.hp{position:absolute;left:-9999px}
+.done{background:#fff;color:var(--text);border-radius:12px;padding:34px 28px}.done p{margin-top:12px}
+.watch{margin-top:-68px}
+.vid{position:relative;display:block;border-radius:12px;overflow:hidden;background:#071A33;border:1px solid var(--line);aspect-ratio:16/9}
+.vid video,.vid img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}.vid img{opacity:.55}.vid.nov:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,26,51,.25),rgba(7,26,51,.96) 78%)}
+.vid .soon{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,4vw,48px);color:#fff}.vid .soon h2{font-size:clamp(28px,4.4vw,54px)}.vid .soon p{margin-top:10px;font-size:18px}
+section.in{padding:92px 0 0}.head p{color:var(--muted);max-width:40em;margin-top:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 26px;margin:28px 0 22px;border-bottom:1px solid var(--line)}.tabs button{border:0;background:none;padding:12px 0;min-height:46px;font:600 17px Plex,sans-serif;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}.tabs button[aria-selected=true]{color:var(--text);border-color:var(--amber)}
+.pane{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:48px;align-items:start}.pane h3{font-size:27px;font-weight:600}.pane ul{margin:16px 0 0;padding:0 0 0 19px;color:#33435A}.pane li{margin:8px 0}
+.pane img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}.pane .ph{background:var(--bg);border-radius:10px;display:grid;place-items:center;padding:28px}.pane .ph img{width:270px;border-radius:26px;border:7px solid var(--navy)}
+.train{background:var(--bg);margin-top:96px;padding:80px 0}.train .w{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:64px;align-items:start}.train .btn{margin-top:24px}
+.tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.tl li{display:grid;grid-template-columns:1fr 150px 48px;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.tl b{font-weight:600}.tl span{color:var(--muted);font-size:15.5px}.tl .n{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:980px){.hero .w,.pane,.train .w{grid-template-columns:1fr;gap:34px}.hero{padding-top:18px}.pane{gap:22px}}
+@media (max-width:560px){.tabs{gap:0 18px}.tabs button{font-size:16px}form{padding:20px 18px}.two{grid-template-columns:1fr}.tl li{grid-template-columns:1fr 44px;gap:0 12px}.tl li span:nth-child(2){grid-row:2}.vid.nov{aspect-ratio:4/3}.next{display:none}section.in{padding-top:64px}.train{margin-top:64px;padding:56px 0}}
 </style>
 </head>
 <body>
-<header><img src="/favicon.svg" alt=""><b>OPP2C</b></header>
+<header><div class="w">
+  <a class="logo" href="/"><i></i>OPP2C</a>
+  <nav aria-label="Main"><a href="#watch">Demo video</a><a href="#inside">What's inside</a><a href="/training/">Training</a></nav>
+  <a class="btn login" href="https://app.opp2c.com/">Log in</a>
+</div></header>
 <main>
-<h1>OPP2C</h1>
-<p>Construction ERP for contractors: CRM, bids, projects, field, finance and equipment in one place.</p>
-<ul><li>CRM &amp; bids</li><li>Projects &amp; schedule</li><li>Field &amp; time</li><li>Finance &amp; job cost</li><li>Equipment</li><li>Safety</li></ul>
-<a class="cta" href="/app/">Try the demo</a>
-<div class="note"><b>Test build.</b> The demo runs only in your browser. Your entries stay on your own device and are not sent to us. Please don't enter real company data.</div>
+<div class="hero"><div class="w">
+  <div>
+    <h1>Bids, jobs, crews and money in one place</h1>
+    <p class="lead">OPP2C is construction software for contractors. The office and the site work from the same numbers, on a computer or a phone.</p>
+    <ul class="next">
+      <li><b>Win work:</b> leads, estimates and tenders</li>
+      <li><b>Run the job:</b> schedule, RFIs, change orders and drawings</li>
+      <li><b>On site:</b> time clock, safety forms and daily logs, even with no signal</li>
+      <li><b>Get paid:</b> progress billing, bills, holdback and job cost</li>
+    </ul>
+  </div>
+  <div id="demo">
+    <form id="f" novalidate>
+      <h2>Request a demo</h2>
+      <p class="sub">Tell us who you are and we'll contact you to set a time.</p>
+      <label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="120" required>
+      <div class="two">
+        <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+        <div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
+      </div>
+      <label for="company">Company name</label><input id="company" name="company" autocomplete="organization" maxlength="160" required>
+      <label for="industry">Industry</label>
+      <select id="industry" name="industry" required><option value="">Choose one</option><option>General contracting</option><option>Civil and infrastructure</option><option>Excavation and earthworks</option><option>Foundations, shoring and dewatering</option><option>Concrete and structural</option><option>Mechanical, electrical or plumbing</option><option>Roofing, envelope or finishing</option><option>Home building and renovation</option><option>Environmental services</option><option>Engineering or consulting</option><option>Other</option></select>
+      <label for="note">What would you like to see? <span>(optional)</span></label><textarea id="note" name="note" maxlength="1000" rows="2"></textarea>
+      <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn">Request a demo</button>
+      <p class="fine">We use these details only to contact you about OPP2C.</p>
+    </form>
+    <div class="done" id="done" tabindex="-1" hidden><h2>Request sent</h2><p id="donet"></p></div>
+  </div>
+</div></div>
+
+<div class="w watch" id="watch"><div class="vid" id="vid"></div></div>
+
+<section class="in" id="inside"><div class="w">
+  <div class="head"><h2>What's inside</h2><p>Each person sees what matters to their job. The screens below show sample data.</p></div>
+  <div class="tabs" role="tablist" aria-label="Parts of OPP2C"></div>
+  <div class="pane" id="pane" role="tabpanel"></div>
+</div></section>
+
+<section class="train" id="training"><div class="w">
+  <div><h2>Training videos</h2><p style="margin-top:12px;color:var(--muted)">Short videos for each job in your company, so new people can start on their own.</p><a class="btn" href="/training/">Go to training</a></div>
+  <ul class="tl" id="tl"></ul>
+</div></section>
 </main>
-<footer>&copy; 2026 OPP2C. Coming soon.</footer>
+<footer><div class="w"><a class="logo" href="/"><i></i>OPP2C</a><a href="mailto:akian@opp2c.com">akian@opp2c.com</a><span>&copy; 2026 OPP2C</span></div></footer>
+<script src="/videos.js"></script>
+<script>
+(() => {
+  const API = location.hostname === "localhost" ? "http://localhost:8080" : "https://app.opp2c.com";
+  const $ = id => document.getElementById(id), V = window.OPP2C_VIDEOS;
+  const el = (t, a, ...k) => { const e = document.createElement(t); for (const n in a || {}) n in e ? e[n] = a[n] : e.setAttribute(n, a[n]); e.append(...k); return e; };
+
+  // demo video
+  if (V.demo.file) $("vid").append(el("video", { src: V.demo.file, poster: "/img/home.webp", controls: true, preload: "none", playsInline: true, "aria-label": V.demo.title }));
+  else { $("vid").classList.add("nov"); $("vid").append(el("img", { src: "/img/home.webp", alt: "" }), el("div", { className: "soon" }, el("h2", {}, "Demo video coming soon"), el("p", {}, "Want to see it now? Request a demo and we'll show you live."))); }
+
+  // screens
+  const P = [
+    ["Projects", "projects", "Know which job needs you", ["Late jobs and overdue tasks stand out", "Schedule, documents and photos stay with the job", "RFIs and change orders show who has to act"]],
+    ["CRM and bids", "crm", "Follow every lead to the award", ["See where bids are won and lost", "Build a price from your own cost codes", "Turn a won bid into a project"]],
+    ["Finance", "finance", "See the money before it moves", ["Progress billing with holdback", "Bills matched and approved before they are paid", "Cost against budget for each job"]],
+    ["On site", "phone", "The day's work on one phone", ["Clock in on the right job", "Safety forms and daily logs", "Keeps working with no signal, sends later"]]
+  ];
+  const tabs = document.querySelector(".tabs"), pane = $("pane");
+  function show(i) {
+    [...tabs.children].forEach((b, j) => { b.setAttribute("aria-selected", j === i); b.tabIndex = j === i ? 0 : -1; });
+    const [, img, h, li] = P[i], phone = img === "phone", pic = el("img", { src: "/img/" + img + ".webp", width: phone ? 780 : 1920, height: phone ? 1560 : 1140, alt: "OPP2C screen: " + P[i][0] });
+    pane.setAttribute("aria-labelledby", "t" + i);
+    pane.replaceChildren(el("div", {}, el("h3", {}, h), el("ul", {}, ...li.map(x => el("li", {}, x)))), phone ? el("div", { className: "ph" }, pic) : pic);
+  }
+  P.forEach((p, i) => { const b = el("button", { type: "button", id: "t" + i, role: "tab", "aria-controls": "pane" }, p[0]); b.onclick = () => show(i); tabs.append(b); });
+  tabs.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = ([...tabs.children].indexOf(document.activeElement) + d + P.length) % P.length; show(i); tabs.children[i].focus(); });
+  show(0);
+
+  V.training.forEach(v => $("tl").append(el("li", {}, el("b", {}, v.title), el("span", {}, v.who), el("span", { className: "n" }, v.time))));
+
+  // the form
+  const F = $("f"), err = $("err"), ph = $("phone");
+  ph.addEventListener("blur", () => { let d = ph.value.replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); if (d.length === 10 && /^(\+?1)?[\s\d().-]+$/.test(ph.value)) ph.value = `(${d.slice(0, 3)})${d.slice(3, 6)}-${d.slice(6)}`; });
+  const checks = [["name", v => v, "Enter your name."], ["email", v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Check the email address."], ["phone", v => v.replace(/\D/g, "").length >= 7, "Check the phone number."], ["company", v => v, "Enter your company name."], ["industry", v => v, "Pick your industry."]];
+  F.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));
+  F.addEventListener("submit", async e => {
+    e.preventDefault(); err.textContent = "";
+    const b = Object.fromEntries(new FormData(F));
+    const wrong = checks.filter(([k, ok]) => { const w = !ok(b[k].trim()); w ? $(k).setAttribute("aria-invalid", "true") : $(k).removeAttribute("aria-invalid"); return w; });
+    if (wrong.length) { err.textContent = wrong[0][2]; $(wrong[0][0]).focus(); return; }
+    const go = F.querySelector("button"); go.disabled = true; go.textContent = "Sending…";
+    try {
+      const r = await fetch(API + "/api/demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status < 500 && j.error || "");
+      F.hidden = true; $("donet").textContent = "Thank you, " + b.name.trim() + ". We'll contact you at " + b.email.trim() + " to set a time."; $("done").hidden = false; $("done").focus();
+    } catch (x) {
+      err.textContent = x.message && !(x instanceof TypeError) ? x.message : "Your request wasn't sent. Try again, or email akian@opp2c.com.";
+    }
+    go.disabled = false; go.textContent = "Request a demo";
+  });
+})();
+</script>
 </body>
 </html>

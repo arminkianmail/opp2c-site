@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OPP2C | Construction software for contractors</title>
-<meta name="description" content="OPP2C is construction software for contractors: CRM, bids, projects, site work, finance and equipment in one place. Request a demo.">
+<title>OPP2C | Built around the way you work</title>
+<meta name="description" content="OPP2C keeps your sales, projects, people and money in one system, in the office and in the field. Request a demo.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0A2342">
 <link rel="stylesheet" href="/site.css">
@@ -34,7 +34,7 @@ section.in{padding:92px 0 0}.head p{color:var(--muted);max-width:40em;margin-top
 .train{background:var(--bg);margin-top:96px;padding:80px 0}.train .w{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:64px;align-items:start}.train .btn{margin-top:24px}
 .tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.tl li{display:grid;grid-template-columns:1fr 150px 48px;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.tl b{font-weight:600}.tl span{color:var(--muted);font-size:15.5px}.tl .n{text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:980px){.hero .w,.pane,.train .w{grid-template-columns:1fr;gap:34px}.hero{padding-top:18px}.pane{gap:22px}}
-@media (max-width:560px){.tabs{gap:0 18px}.tabs button{font-size:16px}form{padding:20px 18px}.two{grid-template-columns:1fr}.tl li{grid-template-columns:1fr 44px;gap:0 12px}.tl li span:nth-child(2){grid-row:2}.vid.nov{aspect-ratio:4/3}.next{display:none}section.in{padding-top:64px}.train{margin-top:64px;padding:56px 0}}
+@media (max-width:560px){.tabs{gap:0 16px}.tabs button{font-size:16px}form{padding:20px 18px}.two{grid-template-columns:1fr}.tl li{grid-template-columns:1fr 44px;gap:0 12px}.tl li span:nth-child(2){grid-row:2}.vid.nov{aspect-ratio:4/3}.next{display:none}section.in{padding-top:64px}.train{margin-top:64px;padding:56px 0}}
 </style>
 </head>
 <body>
@@ -46,13 +46,13 @@ section.in{padding:92px 0 0}.head p{color:var(--muted);max-width:40em;margin-top
 <main>
 <div class="hero"><div class="w">
   <div>
-    <h1>Bids, jobs, crews and money in one place</h1>
-    <p class="lead">OPP2C is construction software for contractors. The office and the site work from the same numbers, on a computer or a phone.</p>
+    <h1>Built around the way you work</h1>
+    <p class="lead">OPP2C keeps your sales, projects, people and money in one system. The office and the field work from the same numbers, on a computer or a phone.</p>
     <ul class="next">
-      <li><b>Win work:</b> leads, estimates and tenders</li>
-      <li><b>Run the job:</b> schedule, RFIs, change orders and drawings</li>
-      <li><b>On site:</b> time clock, safety forms and daily logs, even with no signal</li>
-      <li><b>Get paid:</b> progress billing, bills, holdback and job cost</li>
+      <li><b>Win work:</b> leads, estimates and proposals</li>
+      <li><b>Run projects:</b> schedules, tasks, documents and changes</li>
+      <li><b>In the field:</b> time clock, forms and daily logs, even with no signal</li>
+      <li><b>Get paid:</b> invoices, bills and the real cost of each project</li>
     </ul>
   </div>
   <div id="demo">
@@ -66,7 +66,7 @@ section.in{padding:92px 0 0}.head p{color:var(--muted);max-width:40em;margin-top
       </div>
       <label for="company">Company name</label><input id="company" name="company" autocomplete="organization" maxlength="160" required>
       <label for="industry">Industry</label>
-      <select id="industry" name="industry" required><option value="">Choose one</option><option>General contracting</option><option>Civil and infrastructure</option><option>Excavation and earthworks</option><option>Foundations, shoring and dewatering</option><option>Concrete and structural</option><option>Mechanical, electrical or plumbing</option><option>Roofing, envelope or finishing</option><option>Home building and renovation</option><option>Environmental services</option><option>Engineering or consulting</option><option>Other</option></select>
+      <select id="industry" name="industry" required><option value="">Choose one</option><option>Construction</option><option>Electrical, mechanical or plumbing</option><option>Landscaping and outdoor work</option><option>Environmental services</option><option>Engineering or consulting</option><option>Equipment rental</option><option>Field service and maintenance</option><option>Property and facilities</option><option>Manufacturing</option><option>Transportation and logistics</option><option>Other</option></select>
       <label for="note">What would you like to see? <span>(optional)</span></label><textarea id="note" name="note" maxlength="1000" rows="2"></textarea>
       <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
       <p class="err" id="err" role="alert"></p>
@@ -80,13 +80,13 @@ section.in{padding:92px 0 0}.head p{color:var(--muted);max-width:40em;margin-top
 <div class="w watch" id="watch"><div class="vid" id="vid"></div></div>
 
 <section class="in" id="inside"><div class="w">
-  <div class="head"><h2>What's inside</h2><p>Each person sees what matters to their job. The screens below show sample data.</p></div>
+  <div class="head"><h2>What's inside</h2><p>Each person sees what matters to their work. The screens show a sample construction company.</p></div>
   <div class="tabs" role="tablist" aria-label="Parts of OPP2C"></div>
   <div class="pane" id="pane" role="tabpanel"></div>
 </div></section>
 
 <section class="train" id="training"><div class="w">
-  <div><h2>Training videos</h2><p style="margin-top:12px;color:var(--muted)">Short videos for each job in your company, so new people can start on their own.</p><a class="btn" href="/training/">Go to training</a></div>
+  <div><h2>Training videos</h2><p style="margin-top:12px;color:var(--muted)">Short videos for each role in your company, so new people can start on their own.</p><a class="btn" href="/training/">Go to training</a></div>
   <ul class="tl" id="tl"></ul>
 </div></section>
 </main>
@@ -104,10 +104,11 @@ section.in{padding:92px 0 0}.head p{color:var(--muted);max-width:40em;margin-top
 
   // screens
   const P = [
-    ["Projects", "projects", "Know which job needs you", ["Late jobs and overdue tasks stand out", "Schedule, documents and photos stay with the job", "RFIs and change orders show who has to act"]],
-    ["CRM and bids", "crm", "Follow every lead to the award", ["See where bids are won and lost", "Build a price from your own cost codes", "Turn a won bid into a project"]],
-    ["Finance", "finance", "See the money before it moves", ["Progress billing with holdback", "Bills matched and approved before they are paid", "Cost against budget for each job"]],
-    ["On site", "phone", "The day's work on one phone", ["Clock in on the right job", "Safety forms and daily logs", "Keeps working with no signal, sends later"]]
+    ["Your way", "workflow", "Set it up the way you work", ["Use your own words for things, like Job or Project", "Build your own lists and sign-off steps", "Choose what each person can open"]],
+    ["Projects", "projects", "Know which project needs you", ["Late projects and overdue tasks stand out", "Schedule, documents and photos stay with the project", "Open questions and changes show who has to act"]],
+    ["Sales", "crm", "Follow every lead to the win", ["See where deals are won and lost", "Build a price from your own cost codes", "Turn a won deal into a project"]],
+    ["Finance", "finance", "See the money before it moves", ["Invoices and what is still owed to you", "Bills matched and approved before they are paid", "Cost against budget for each project"]],
+    ["Field", "phone", "The day's work on one phone", ["Clock in on the right project", "Forms and daily logs", "Keeps working with no signal, sends later"]]
   ];
   const tabs = document.querySelector(".tabs"), pane = $("pane");
   function show(i) {

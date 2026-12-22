@@ -1,0 +1,19 @@
+{
+  "name": "DayPebbles",
+  "short_name": "DayPebbles",
+  "description": "Home for the DayPebbles apps: pick who is here, then open My Day, Games or Talk. One pebble jar for every app. Works offline; data stays on the device.",
+  "id": "./?app=daypebbles-home",
+  "start_url": "./index.html",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF4D6",
+  "theme_color": "#FFF4D6",
+  "categories": ["education", "kids", "lifestyle"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

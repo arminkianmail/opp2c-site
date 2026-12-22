@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DayPebbles</title>
+<meta name="claude:search" content="DayPebbles Home is the start screen for the DayPebbles apps for children with autism and developmental delays: pick who is here, then tap a big picture button to open My Day (picture routines), Games (learning games) or Talk (picture talking board). One pebble jar is shared by every app. Grown-ups press and hold to manage children, pebbles and one backup of all apps. It resembles a kids' tablet home screen or family app launcher.">
+<meta name="theme-color" content="#FFF4D6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DayPebbles">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--bg:#FFF4D6;--card:#fff;--ink:#3B2F1E;--sub:#7A6A52;--pri:#E89400;--onpri:#2E2416;--acc:#FF7A59;--soft:#FFE3A3;--ok:#3FA66B;
+  --edge:color-mix(in srgb,var(--ink) 14%,transparent);--deco:none;
+  --font:"Nunito","Vazirmatn",ui-rounded,"SF Pro Rounded","Segoe UI Rounded",system-ui,sans-serif;color-scheme:light}
+:root[data-dp-theme=sunny]{--deco:radial-gradient(circle at 6% 4%,var(--soft) 0 120px,transparent 121px),radial-gradient(circle at 98% 44%,var(--soft) 0 90px,transparent 91px),radial-gradient(circle at 12% 100%,var(--soft) 0 170px,transparent 171px)}
+:root[data-dp-theme=ocean]{--deco:radial-gradient(120% 40% at 50% 114%,var(--soft) 0 60%,transparent 61%),radial-gradient(circle at 92% 6%,var(--soft) 0 90px,transparent 91px)}
+:root[data-dp-theme=jungle]{--deco:radial-gradient(circle at 0 0,var(--soft) 0 160px,transparent 161px),radial-gradient(circle at 100% 100%,var(--soft) 0 200px,transparent 201px)}
+:root[data-dp-theme=candy]{--deco:radial-gradient(circle at 10% 10%,var(--soft) 0 70px,transparent 71px),radial-gradient(circle at 90% 20%,#E3DAFF 0 90px,transparent 91px),radial-gradient(circle at 30% 98%,var(--soft) 0 130px,transparent 131px)}
+:root[data-dp-theme=space]{--edge:rgba(0,0,0,.45);--deco:radial-gradient(circle at 86% 10%,var(--soft) 0 90px,transparent 91px),radial-gradient(1.5px 1.5px at 20% 30%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 70% 62%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 86%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 92% 90%,#FFD166 50%,transparent 51%),radial-gradient(1.5px 1.5px at 10% 70%,#fff 50%,transparent 51%)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 18px/1.4 var(--font);overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--deco);pointer-events:none}
+button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+input,select,textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:2px solid var(--soft);border-radius:14px;padding:10px 12px;min-height:50px;width:100%;-webkit-user-select:text;user-select:text}
+textarea{min-height:110px;font-size:13px;font-family:ui-monospace,monospace}
+svg{display:block}
+h1,h2,h3{font-weight:900;line-height:1.1;margin:0}
+.pebble{border-radius:52% 48% 50% 50% / 58% 54% 46% 42%}
+#app{max-width:1060px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:10px 22px;border-radius:20px;background:var(--card);box-shadow:0 5px 0 var(--edge);font-weight:800;font-size:19px;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
+.btn.pri{background:var(--pri);color:var(--onpri)}
+.btn.soft{background:var(--soft)}
+.btn.small{min-height:46px;font-size:16px;padding:6px 14px;border-radius:14px}
+.btn.danger{color:#B3261E}
+.icon-btn{width:64px;height:64px;border-radius:22px;background:var(--card);box-shadow:0 5px 0 var(--edge);display:grid;place-items:center;flex:none}
+.icon-btn svg{width:34px;height:34px}
+.top{display:flex;align-items:center;gap:12px}
+.top .grow{flex:1}
+.chip{display:flex;align-items:center;gap:12px;padding:6px 18px 6px 6px;border-radius:999px;background:var(--card);box-shadow:0 5px 0 var(--edge);min-height:64px;font-weight:900;font-size:22px}
+.av{display:grid;place-items:center;border-radius:50%;background:var(--c,var(--soft));overflow:hidden;flex:none;line-height:1}
+.av img{width:100%;height:100%;object-fit:cover}
+.chip .av{width:52px;height:52px;font-size:32px}
+.hello{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.stage-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--ink);font-weight:800;font-size:15px}
+.stages{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stages button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:16px;border:3px solid var(--soft);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:96px}
+.stages button svg{color:var(--pri)}
+.stages button small{color:var(--sub);font-size:13px}
+.stages button[aria-pressed=true]{border-color:var(--pri);background:var(--soft)}
+#vc{font:inherit;padding:10px;border-radius:12px;border:2px solid var(--soft);background:var(--card);color:var(--ink);width:100%}
+@media(min-width:560px){.stages{grid-template-columns:repeat(4,1fr)}}
+.hello h1{font-size:clamp(32px,6vw,52px);overflow-wrap:anywhere;min-width:0}
+.top .chip{min-width:0;max-width:calc(100% - 90px)}.top .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.kid b,.item b{overflow-wrap:anywhere}
+.say{width:56px;height:56px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.say svg{width:30px;height:30px}
+.main{display:grid;grid-template-columns:1fr;gap:18px;flex:1}
+@media (min-width:760px){.main{grid-template-columns:minmax(0,1fr) 300px;align-items:start}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 14px 20px;border-radius:34px;background:var(--card);box-shadow:0 8px 0 var(--edge);min-height:230px;transition:transform .12s,box-shadow .12s;text-align:center}
+.tile:active{transform:translateY(6px);box-shadow:0 2px 0 var(--edge)}
+.tile .pic{width:min(150px,60%);aspect-ratio:1;border-radius:32%;background:var(--tc);display:grid;place-items:center;box-shadow:inset 0 -10px 0 rgba(0,0,0,.12)}
+.tile .pic svg{width:78%;height:78%}
+.tile b{font-size:clamp(24px,4vw,32px);font-weight:900}
+.tile .txt{display:flex;flex-direction:column;align-items:inherit;gap:4px}
+.tile small{font-size:16px;color:var(--sub);font-weight:800}
+.tile .pill{align-self:center}
+.center .jar{width:150px;height:168px}
+@media (max-width:520px){.tile{flex-direction:row;min-height:120px;justify-content:flex-start;padding:14px 18px;gap:18px;text-align:left}.tile .pic{width:92px;flex:none}.tile .txt{align-items:flex-start}.tile .pill{align-self:flex-start}}
+.jar-card{border-radius:34px;background:var(--card);box-shadow:0 8px 0 var(--edge);padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.jar-card .jar{width:170px;height:190px}
+.jar-card .n{font-size:48px;font-weight:900;line-height:1}
+.jar-card .today{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--soft);font-weight:800;font-size:16px}
+.pill i{width:12px;height:12px;border-radius:50%;background:var(--pc)}
+@media (max-width:759px){.jar-card{flex-direction:row;text-align:left;justify-content:center}.jar-card .jar{width:110px;height:122px}.jar-card .today{justify-content:flex-start}}
+/* who is here */
+.who h1{font-size:clamp(30px,6vw,48px);text-align:center;margin:12px 0 6px}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:20px}
+.kid{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 12px;border-radius:34px;background:var(--card);box-shadow:0 8px 0 var(--edge);transition:transform .12s,box-shadow .12s}
+.kid:active{transform:translateY(6px);box-shadow:0 2px 0 var(--edge)}
+.kid .av{width:140px;height:140px;font-size:84px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.1)}
+.kid b{font-size:28px;font-weight:900}
+.kid.on{outline:5px solid var(--pri)}
+.center{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.muted{color:var(--sub)}
+/* grown-ups */
+.panel{background:var(--card);border-radius:26px;box-shadow:0 5px 0 var(--edge);padding:18px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{padding:10px 18px;border-radius:999px;background:var(--card);box-shadow:0 4px 0 var(--edge);font-weight:900;min-height:50px}
+.tabs button[aria-selected=true]{background:var(--pri);color:var(--onpri)}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:var(--bg)}
+.item .av{width:52px;height:52px;font-size:32px}
+.item .grow{flex:1}
+.item small{display:block;color:var(--sub);font-weight:700;font-size:15px}
+.grid-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.grid-pick button{height:56px;border-radius:16px;background:var(--bg);font-size:32px;display:grid;place-items:center}
+.grid-pick button[aria-pressed=true]{outline:4px solid var(--pri);background:var(--soft)}
+.sw{width:56px;height:56px;border-radius:50%;background:var(--c)}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.themes button{border-radius:18px;padding:10px;background:var(--tb);color:var(--ti);font-weight:900;min-height:64px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.themes button i{width:22px;height:22px;border-radius:50%;background:var(--tp);flex:none}
+.themes button[aria-pressed=true]{outline:4px solid var(--acc);outline-offset:2px}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:800}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0;font-weight:800}
+.switch input{width:58px;height:34px;min-height:0;appearance:none;-webkit-appearance:none;border-radius:999px;background:var(--soft);position:relative;border:0;padding:0;flex:none}
+.switch input::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.switch input:checked{background:var(--ok)}
+.switch input:checked::after{left:28px}
+.amt{font-weight:900;font-size:20px;min-width:52px;text-align:right}
+.amt.plus{color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:18px;font-weight:800;z-index:50;max-width:min(92vw,560px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:40;padding:16px}
+.modal .panel{max-width:620px;width:100%;max-height:92vh;overflow:auto}
+.hint{font-size:15px;color:var(--sub);font-weight:700;margin:0}
+.found{display:flex;gap:10px;flex-wrap:wrap}
+@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+[data-motion=on] .pop{animation:pop .45s ease-out both}
+[data-motion=on] .tile:nth-child(2){animation-delay:.06s}[data-motion=on] .tile:nth-child(3){animation-delay:.12s}
+[dir=rtl] .flip{transform:scaleX(-1)}
+.av.dot{width:40px;height:40px;font-size:18px;color:#fff;font-weight:900}
+.sw[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<script>
+/* ==========================================================================
+   DAYPEBBLES SHARED BLOCK  v3  (keep identical in every DayPebbles app)
+   Exposes window.DP = { THEMES, Theme, Store, Hold, Speak, Sound, I18n, Scan, Voices }
+   v3 adds Voices: grown-up recordings (IndexedDB 'daypebbles-voices') that Speak.say
+   plays instead of the device voice whenever one matches the text, in any app.
+     Voices.openRecorder(text) / Voices.openManager({suggest:[texts]}) open ready-made sheets;
+     Voices.has(text), Voices.useForChild(setId), Speak.say(text,{onend}). Recording needs https.
+   v2 adds I18n (languages + voice language + RTL) and Scan (switch access).
+   - THEMES / Theme : 6 kid themes, applied as CSS variables
+                      --bg --card --ink --sub --pri --onpri --acc --soft --ok
+                      plus <html data-dp-theme="id" data-motion="on|off">
+   - Store          : IndexedDB wrapper (opens at any version, adds missing stores). Every record has
+                      id, createdAt, updatedAt (ms) and deleted (tombstone),
+                      so a later cloud sync can merge by updatedAt.
+                      Falls back to memory when IndexedDB is unavailable.
+                      exportBackup()/importBackup() = JSON with blobs as data URLs.
+   - Hold           : press-and-hold (default 1500 ms) lock for grown-up areas.
+   - Speak          : say(): recording if one matches, else speech synthesis (calm or excited).
+   - Sound          : soft chimes only (no buzzers).
+   - I18n           : I18n.add(lang, {key:'text {name}'}), I18n.t(key, vars),
+                      I18n.setLang('es'), I18n.onChange(fn), I18n.apply(root) fills
+                      [data-i18n] text and [data-i18n-aria] labels. Falls back to
+                      English, then to the key. Sets <html lang dir> and Speak.lang.
+   - Scan           : switch access. Scan.start({mode:'auto'|'step', ms, speak,
+                      tapAnywhere, onSelect}), Scan.stop(), Scan.refresh().
+                      Auto: highlight moves by itself, Space/Enter/switch selects.
+                      Step: Space or Tab = next, Enter = select.
+                      Targets: [data-scan] or buttons, inputs, links inside the top
+                      open dialog (.sheet, .cele, [role=dialog], [data-scan-root]).
+                      [data-noscan] skips an element and its children.
+                      Groups: mark rows/sections with [data-scan-group]. Scanning
+                      first moves over groups (and loose buttons); selecting a
+                      group scans the items inside it; one full pass with no
+                      choice goes back out. Language voices are BCP-47 (I18n.langs).
+   ========================================================================== */
+(function () {
+  /* ---------- THEMES ---------- */
+  const THEMES = {
+    sunny:  { name: 'Sunny',  bg: '#FFF4D6', card: '#FFFFFF', ink: '#3B2F1E', sub: '#7A6A52', pri: '#E89400', onpri: '#2E2416', acc: '#FF7A59', soft: '#FFE3A3', ok: '#3FA66B' },
+    ocean:  { name: 'Ocean',  bg: '#E2F3FA', card: '#FFFFFF', ink: '#0F3446', sub: '#4F7385', pri: '#1C86C4', onpri: '#FFFFFF', acc: '#22B8A7', soft: '#BEE4F4', ok: '#1E9E78' },
+    jungle: { name: 'Jungle', bg: '#E7F3DD', card: '#FFFFFF', ink: '#1E3519', sub: '#56704E', pri: '#3D8F45', onpri: '#FFFFFF', acc: '#F0A92E', soft: '#CBE6BA', ok: '#2E8B57' },
+    candy:  { name: 'Candy',  bg: '#FFE9F3', card: '#FFFFFF', ink: '#4A1838', sub: '#87607A', pri: '#D63F88', onpri: '#FFFFFF', acc: '#7E63E8', soft: '#FFCCE3', ok: '#3FA66B' },
+    space:  { name: 'Space',  bg: '#12173A', card: '#1F2756', ink: '#F2F4FF', sub: '#AEB6E6', pri: '#8C9BFF', onpri: '#12173A', acc: '#FFD166', soft: '#2D3772', ok: '#5BD39A', dark: true },
+    calm:   { name: 'Calm',   bg: '#EDEFEA', card: '#F8F9F5', ink: '#3A403C', sub: '#646C65', pri: '#6F8A7C', onpri: '#FFFFFF', acc: '#A39DBF', soft: '#DCE2DA', ok: '#6E9C80', motion: false, calm: true }
+  };
+  const Theme = {
+    list: THEMES,
+    current: 'sunny',
+    apply(id) {
+      const t = THEMES[id] || THEMES.sunny;
+      this.current = THEMES[id] ? id : 'sunny';
+      const r = document.documentElement;
+      ['bg', 'card', 'ink', 'sub', 'pri', 'onpri', 'acc', 'soft', 'ok'].forEach(k => r.style.setProperty('--' + k, t[k]));
+      r.dataset.dpTheme = this.current;
+      const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      r.dataset.motion = (t.motion === false || reduce) ? 'off' : 'on';
+      r.style.colorScheme = t.dark ? 'dark' : 'light';
+      let m = document.querySelector('meta[name="theme-color"]');
+      if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
+      m.content = t.bg;
+      return t;
+    },
+    isCalm() { return !!(THEMES[this.current] || {}).calm; },
+    motion() { return document.documentElement.dataset.motion !== 'off'; }
+  };
+
+  /* ---------- STORE (IndexedDB + JSON backup) ---------- */
+  const Store = (() => {
+    let db = null, mem = null, names = [], dbName = '';
+    const now = () => Date.now();
+    const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
+    const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const os = (s, mode) => db.transaction(s, mode).objectStore(s);
+
+    /* opens the database at whatever version it has; adds missing stores by
+       bumping the version, so other apps or the Home backup can never lock us out */
+    function openDB() {
+      return new Promise((res, rej) => {
+        const go = v => {
+          const r = v ? indexedDB.open(dbName, v) : indexedDB.open(dbName);
+          r.onupgradeneeded = () => { const d = r.result; names.forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); }); };
+          r.onsuccess = () => {
+            const d = r.result, miss = names.filter(s => !d.objectStoreNames.contains(s));
+            if (miss.length) { const nv = d.version + 1; d.close(); go(nv); return; }
+            d.onversionchange = () => { d.close(); if (db === d) db = null; };
+            res(d);
+          };
+          r.onerror = () => rej(r.error);
+        };
+        go();
+      });
+    }
+    async function ensure() { if (!db && !mem) db = await openDB(); }
+    async function open(name, stores) {   /* a version argument is accepted and ignored */
+      names = stores.slice(); dbName = name; mem = null;
+      try {
+        if (!window.indexedDB) throw new Error('no indexedDB');
+        db = await openDB();
+        try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+      } catch (e) {
+        console.warn('IndexedDB unavailable, data will not be kept', e);
+        db = null; mem = {}; names.forEach(s => mem[s] = new Map());
+      }
+      return !!db;
+    }
+    async function get(s, id) { if (mem) return mem[s].get(id); await ensure(); return req(os(s, 'readonly').get(id)); }
+    async function all(s, { withDeleted = false } = {}) {
+      if (!mem) await ensure();
+      const a = mem ? [...mem[s].values()] : await req(os(s, 'readonly').getAll());
+      return withDeleted ? a : a.filter(x => !x.deleted);
+    }
+    /* touch:false keeps the record's own updatedAt (used by import/sync) */
+    async function put(s, obj, { touch = true } = {}) {
+      const t = now();
+      if (!obj.id) obj.id = uid();
+      if (!obj.createdAt) obj.createdAt = t;
+      if (touch || !obj.updatedAt) obj.updatedAt = t;
+      if (mem) mem[s].set(obj.id, obj); else { await ensure(); await req(os(s, 'readwrite').put(obj)); }
+      return obj;
+    }
+    /* soft delete: keeps a tombstone so a future sync can spread the delete */
+    async function remove(s, id, extra = {}) {
+      const o = await get(s, id);
+      if (o) { Object.assign(o, extra, { deleted: true }); await put(s, o); }
+      return o;
+    }
+    async function purge(s, id) { if (mem) mem[s].delete(id); else { await ensure(); await req(os(s, 'readwrite').delete(id)); } }
+    async function clearAll() { for (const s of names) { if (mem) mem[s].clear(); else { await ensure(); await req(os(s, 'readwrite').clear()); } } }
+
+    const toDataURL = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => rej(f.error); f.readAsDataURL(b); });
+    async function fromDataURL(u) { return (await fetch(u)).blob(); }
+    const hasBlob = o => Object.values(o).some(v => v instanceof Blob);
+
+    /* Backup format: { format:'daypebbles-backup', app, schema, exportedAt, stores:{ name:[records] } }
+       Blob fields become { __blob: 'data:...' }. includeMedia:false skips records holding blobs. */
+    async function exportBackup({ app = 'daypebbles', schema = 1, includeMedia = true } = {}) {
+      const out = { format: 'daypebbles-backup', app, schema, exportedAt: new Date().toISOString(), stores: {} };
+      for (const s of names) {
+        const rows = [];
+        for (const r of await all(s, { withDeleted: true })) {
+          if (!includeMedia && hasBlob(r)) continue;
+          const c = {};
+          for (const [k, v] of Object.entries(r)) c[k] = v instanceof Blob ? { __blob: await toDataURL(v) } : v;
+          rows.push(c);
+        }
+        out.stores[s] = rows;
+      }
+      return out;
+    }
+  /* On a new device the apps write their starting cards and settings before a backup is loaded. Those are newer than the
+     backup but nobody made them, so the backup wins over a record that began after the backup's last change and was
+     hardly touched since (10 minutes). In every other case the newest change wins. */
+  const backupWins = (r, cur) => (r.updatedAt || 0) >= (cur.updatedAt || 0) || ((cur.createdAt || 0) > (r.updatedAt || 0) && (cur.updatedAt || 0) - (cur.createdAt || 0) < 600000);
+    /* Merge: a record is taken when it is new here or its updatedAt is newer or equal (see backupWins). */
+    async function importBackup(data, { replace = false } = {}) {
+      if (!data || data.format !== 'daypebbles-backup' || !data.stores) throw new Error('Not a DayPebbles backup');
+      if (replace) await clearAll();
+      let n = 0;
+      for (const s of names) {
+        for (const row of data.stores[s] || []) {
+          if (!row || !row.id) continue;
+          const r = {};
+          for (const [k, v] of Object.entries(row)) r[k] = v && typeof v === 'object' && typeof v.__blob === 'string' ? await fromDataURL(v.__blob) : v;
+          const cur = await get(s, r.id);
+          if (!cur || backupWins(r, cur)) { await put(s, r, { touch: false }); n++; }
+        }
+      }
+      return n;
+    }
+    function download(obj, filename) {
+      try {
+        const blob = obj instanceof Blob ? obj : new Blob([typeof obj === 'string' ? obj : JSON.stringify(obj)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        return true;
+      } catch (e) { return false; }
+    }
+    return { open, get, all, put, remove, purge, clearAll, exportBackup, importBackup, download, uid, persistent: () => !mem && !!dbName };
+  })();
+
+  /* ---------- HOLD LOCK (press and hold for grown-ups) ---------- */
+  const holdCSS = '.dp-hold{position:relative;touch-action:none;-webkit-touch-callout:none;user-select:none}' +
+    '.dp-hold::after{content:"";position:absolute;inset:-5px;border-radius:inherit;pointer-events:none;' +
+    'background:conic-gradient(var(--pri) calc(var(--hold,0)*1turn),transparent 0);' +
+    '-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));' +
+    'mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}';
+  const Hold = {
+    ms: 1500,
+    attach(el, onDone, { ms = Hold.ms, onTap } = {}) {
+      if (!document.getElementById('dp-hold-css')) { const st = document.createElement('style'); st.id = 'dp-hold-css'; st.textContent = holdCSS; document.head.appendChild(st); }
+      el.classList.add('dp-hold');
+      let t0 = 0, raf = 0, active = false;
+      const set = p => el.style.setProperty('--hold', p);
+      const stop = () => { const was = active; active = false; cancelAnimationFrame(raf); el.classList.remove('holding'); set(0); return was; };
+      const tick = () => {
+        const p = Math.min(1, (performance.now() - t0) / ms); set(p);
+        if (p >= 1) { stop(); onDone(); } else raf = requestAnimationFrame(tick);
+      };
+      const start = e => { e.preventDefault(); active = true; t0 = performance.now(); el.classList.add('holding'); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
+      const end = () => { const el2 = performance.now() - t0; if (stop() && el2 < 400 && onTap) onTap(); };
+      el.addEventListener('pointerdown', start);
+      el.addEventListener('pointerup', end);
+      ['pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, stop));
+      el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) start(e); });
+      el.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') end(); });
+      el.addEventListener('contextmenu', e => e.preventDefault());
+      el.addEventListener('click', e => e.preventDefault());
+    }
+  };
+
+  /* ---------- SPEAK ---------- */
+  const Speak = {
+    ok: 'speechSynthesis' in window,
+    rate: 0.9, pitch: 1.05, voiceURI: '', lang: '', recorded: true,
+    voices() { try { return this.ok ? speechSynthesis.getVoices() : []; } catch (e) { return []; } },
+    /* built-in (device) speech only */
+    tts(text, { excited = false, rate, pitch } = {}) {
+      if (!this.ok || !text) return null;
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = rate ?? (excited ? Math.min(1.25, this.rate + 0.15) : this.rate);
+        u.pitch = pitch ?? (excited ? 1.4 : this.pitch);
+        const all = this.voices(), L = (this.lang || '').toLowerCase().slice(0, 2);
+        let v = all.find(v => v.voiceURI === this.voiceURI);
+        if (v && L && !v.lang.toLowerCase().startsWith(L)) v = null;   // chosen voice is another language
+        if (!v && L) v = all.find(v => v.lang.toLowerCase().startsWith(L) && v.localService) || all.find(v => v.lang.toLowerCase().startsWith(L));
+        if (v) { u.voice = v; u.lang = v.lang; } else if (this.lang) u.lang = this.lang;
+        speechSynthesis.speak(u);
+        return u;
+      } catch (e) { return null; }
+    },
+    /* plays a grown-up recording when one matches (whole text, sentences or phrases),
+       else the device voice. Returns an object with settable onend / onerror either way.
+       opts.recorded:false skips recordings; opts.onend is also called at the end. */
+    say(text, opts = {}) {
+      if (!text) return null;
+      Voices.stopAudio();
+      const plan = opts.recorded !== false && this.recorded ? Voices.plan(text, this.lang) : null;
+      if (plan) { try { this.ok && speechSynthesis.cancel(); } catch (e) {} return Voices.play(plan, opts); }
+      const u = this.tts(text, opts);
+      if (u && opts.onend) u.addEventListener('end', () => opts.onend());
+      return u;
+    },
+    stop() { Voices.stopAudio(); try { this.ok && speechSynthesis.cancel(); } catch (e) {} }
+  };
+
+  /* ---------- SOUND (soft chimes only) ---------- */
+  const Sound = {
+    on: true, ctx: null,
+    play(notes, gap = 0.12, vol = 0.07) {
+      if (!this.on) return;
+      try {
+        this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+        const c = this.ctx; if (c.state === 'suspended') c.resume();
+        const t = c.currentTime + 0.02;
+        notes.forEach((f, i) => {
+          const o = c.createOscillator(), g = c.createGain(), at = t + i * gap;
+          o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, at);
+          g.gain.exponentialRampToValueAtTime(vol, at + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, at + 0.7);
+          o.connect(g).connect(c.destination); o.start(at); o.stop(at + 0.75);
+        });
+      } catch (e) {}
+    },
+    tap() { this.play([660], 0, 0.035); },
+    step() { this.play([523.25, 783.99], 0.1, 0.06); },
+    done() { this.play([523.25, 659.25, 783.99, 1046.5], 0.12, 0.06); },
+    timer() { this.play([783.99, 659.25, 523.25, 659.25, 783.99], 0.28, 0.06); }
+  };
+
+
+  /* ---------- I18N ---------- */
+  const I18n = {
+    lang: 'en',
+    /* languages the apps offer; add more here (voice = speech language, dir = text direction) */
+    langs: {
+      en: { name: 'English', voice: 'en-US', dir: 'ltr' },
+      es: { name: 'Español', voice: 'es-ES', dir: 'ltr' },
+      fa: { name: 'فارسی', voice: 'fa-IR', dir: 'rtl' }
+    },
+    dict: {},
+    subs: [],
+    add(lang, d) { this.dict[lang] = Object.assign(this.dict[lang] || {}, d); return this; },
+    has(key, lang = this.lang) { return !!(this.dict[lang] && key in this.dict[lang]); },
+    t(key, vars) {
+      let s = (this.dict[this.lang] || {})[key];
+      if (s == null) s = (this.dict.en || {})[key];
+      if (s == null) s = key;
+      return vars ? String(s).replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m)) : s;
+    },
+    setLang(l) {
+      if (!this.langs[l]) l = 'en';
+      this.lang = l;
+      const r = document.documentElement, L = this.langs[l];
+      r.lang = l; r.dir = L.dir || 'ltr';
+      Speak.lang = L.voice || l;
+      this.subs.forEach(f => { try { f(l); } catch (e) {} });
+      return l;
+    },
+    onChange(f) { this.subs.push(f); },
+    apply(root = document) {
+      root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = this.t(el.dataset.i18n); });
+      root.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', this.t(el.dataset.i18nAria)));
+    }
+  };
+
+  /* ---------- SCAN (switch access) ---------- */
+  const scanCSS = '.dp-scan{outline:6px solid #FF2E93!important;outline-offset:4px!important;box-shadow:0 0 0 14px rgba(255,46,147,.28)!important;position:relative;z-index:3}';
+  const SEL = '[data-scan],button,[role=button],a[href],input:not([type=hidden]),select,textarea';
+  const Scan = {
+    on: false, mode: 'auto', ms: 1500, speak: false, tapAnywhere: false, onSelect: null,
+    items: [], i: -1, t: 0, mo: null, deb: 0, group: null, pass: 0,
+    root() {
+      const tops = [...document.querySelectorAll('[data-scan-root],.sheet,.cele,[role=dialog]')].filter(vis);
+      return tops.length ? tops[tops.length - 1] : document.body;
+    },
+    targets() {
+      const ok = el => vis(el) && !el.disabled && !el.closest('[data-noscan]');
+      const root = this.group && this.group.isConnected && this.root().contains(this.group) ? this.group : (this.group = null, this.root());
+      const all = [...root.querySelectorAll(SEL)].filter(el => ok(el) && !(el.parentElement && el.parentElement.closest(SEL) && !el.matches('[data-scan]')));
+      if (this.group) return all;
+      const groups = [...root.querySelectorAll('[data-scan-group]')].filter(g => ok(g) && g.querySelector(SEL));
+      if (!groups.length) return all;
+      const out = [];
+      [...root.querySelectorAll('[data-scan-group],' + SEL)].forEach(el => {
+        if (el.matches('[data-scan-group]')) { if (groups.includes(el) && !el.parentElement.closest('[data-scan-group]')) out.push(el); }
+        else if (all.includes(el) && !el.closest('[data-scan-group]')) out.push(el);
+      });
+      return out;
+    },
+    refresh() {
+      if (!this.on) return;
+      const cur = this.items[this.i];
+      this.items = this.targets();
+      this.i = this.items.indexOf(cur);
+      if (this.i < 0) this.mark(null);
+    },
+    mark(el) {
+      document.querySelectorAll('.dp-scan').forEach(x => x.classList.remove('dp-scan'));
+      if (!el) return;
+      el.classList.add('dp-scan');
+      try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+      if (this.speak) { const l = el.getAttribute('aria-label') || el.textContent.trim(); l && Speak.say(l); }
+    },
+    next() {
+      if (!this.items.length || !this.items[0].isConnected) this.items = this.targets();
+      if (!this.items.length) return;
+      if (this.group && this.i + 1 >= this.items.length && ++this.pass >= 1) {   // one pass with no choice: back out of the group
+        const g = this.group; this.group = null; this.pass = 0; this.items = this.targets(); this.i = this.items.indexOf(g); this.mark(g); return;
+      }
+      this.i = (this.i + 1) % this.items.length;
+      this.mark(this.items[this.i]);
+    },
+    select() {
+      const el = this.items[this.i];
+      if (!el || !el.isConnected) { this.refresh(); return; }
+      if (el.matches('[data-scan-group]') && el !== this.group) { this.group = el; this.pass = 0; this.items = this.targets(); this.i = -1; this.mark(null); if (this.mode === 'auto') this.loop(); else this.next(); return; }
+      this.group = null;
+      if (this.onSelect && this.onSelect(el) === false) return;
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && el.type !== 'checkbox' && el.type !== 'radio') el.focus(); else el.click();
+      this.i = -1; this.mark(null);
+      setTimeout(() => { this.items = this.targets(); if (this.mode === 'auto') this.loop(); }, 120);
+    },
+    loop() { clearTimeout(this.t); if (!this.on || this.mode !== 'auto') return; this.t = setTimeout(() => { this.next(); this.loop(); }, this.i < 0 ? this.ms + 400 : this.ms); },
+    key(e) {
+      if (!Scan.on || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) return;
+      const k = e.key;
+      if (Scan.mode === 'step' && (k === ' ' || k === 'Tab' || k === 'ArrowRight')) { e.preventDefault(); Scan.next(); }
+      else if (k === 'Enter' || (Scan.mode === 'auto' && k === ' ')) { e.preventDefault(); Scan.select(); }
+    },
+    tap(e) {
+      if (!Scan.on || !Scan.tapAnywhere || !e.isTrusted || e.target.closest('[data-scan-pass]')) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.type === 'pointerdown') Scan.select();
+    },
+    start(o = {}) {
+      Object.assign(this, o); this.on = true;
+      if (!document.getElementById('dp-scan-css')) { const st = document.createElement('style'); st.id = 'dp-scan-css'; st.textContent = scanCSS; document.head.appendChild(st); }
+      if (!this._bound) {
+        this._bound = true;
+        document.addEventListener('keydown', this.key, true);
+        ['pointerdown', 'click'].forEach(ev => document.addEventListener(ev, this.tap, true));
+      }
+      if (!this.mo) { this.mo = new MutationObserver(() => { clearTimeout(this.deb); this.deb = setTimeout(() => this.refresh(), 80); }); }
+      this.mo.observe(document.body, { childList: true, subtree: true });
+      this.items = this.targets(); this.i = -1;
+      if (this.mode === 'auto') this.loop();
+    },
+    stop() { this.on = false; this.group = null; clearTimeout(this.t); if (this.mo) this.mo.disconnect(); this.mark(null); }
+  };
+  function vis(el) { if (!el.isConnected) return false; const r = el.getClientRects(); if (!r.length) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0; }
+
+  /* ---------- VOICES (grown-up recordings, shared by every app on this origin) ---------- */
+  /* IndexedDB "daypebbles-voices": clips {id, key, text, lang, set, blob, mime, ms}, sets {id, name}, kv {id:'settings', active, on}.
+     key = lang (2 letters) + '|' + normalised text, so a recording of "Brush teeth" plays
+     wherever any app says "Brush teeth" in that language. Speak.say() uses it by itself. */
+  const Voices = (() => {
+    const DBN = 'daypebbles-voices', ST = ['clips', 'sets', 'kv'];
+    const reqp = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
+    let db = null, mem = null, opening = null;
+    const index = new Map();          /* key -> [clip meta] */
+    let sets = [], urls = new Map();
+    const chan = ('BroadcastChannel' in window) ? new BroadcastChannel('daypebbles-voices') : null;
+    const subs = new Set();
+    const T = (k, v) => I18n.t(k, v);
+
+    function openDB() {
+      return new Promise((res, rej) => {
+        const go = v => {
+          const r = v ? indexedDB.open(DBN, v) : indexedDB.open(DBN);
+          r.onupgradeneeded = () => ST.forEach(s => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); });
+          r.onsuccess = () => { const d = r.result, miss = ST.filter(s => !d.objectStoreNames.contains(s)); if (miss.length) { const nv = d.version + 1; d.close(); go(nv); return; } d.onversionchange = () => { d.close(); if (db === d) { db = null; opening = null; } }; res(d); };
+          r.onerror = () => rej(r.error);
+        };
+        go();
+      });
+    }
+    function open() {
+      if (opening) return opening;
+      opening = (async () => {
+        try { if (!window.indexedDB) throw 0; db = await openDB(); }
+        catch (e) { db = null; mem = mem || { clips: new Map(), sets: new Map(), kv: new Map() }; }
+      })();
+      return opening;
+    }
+    async function all(s) { await open(); const a = db ? await reqp(db.transaction(s, 'readonly').objectStore(s).getAll()) : [...mem[s].values()]; return a.filter(x => !x.deleted); }
+    async function get(s, id) { await open(); return db ? reqp(db.transaction(s, 'readonly').objectStore(s).get(id)) : mem[s].get(id); }
+    async function put(s, o) { await open(); const t = Date.now(); o.id = o.id || uid(); o.createdAt = o.createdAt || t; o.updatedAt = t; if (db) await reqp(db.transaction(s, 'readwrite').objectStore(s).put(o)); else mem[s].set(o.id, o); return o; }
+
+    const norm = t => String(t || '').normalize('NFC').toLowerCase()
+      .replace(/[.,!?¡¿;:"“”„«»()\[\]…،؟؛۔]/g, ' ').replace(/\s+/g, ' ').trim();
+    const lang2 = l => String(l || Speak.lang || I18n.lang || 'en').toLowerCase().slice(0, 2);
+    const keyOf = (text, lang) => lang2(lang) + '|' + norm(text);
+
+    const V = {
+      DB: DBN, on: true, active: '', loaded: false, ready: null, norm, keyOf,
+      /* reload the list of recordings (no audio is read until it plays) */
+      async load() {
+        const clips = await all('clips'); index.clear();
+        clips.forEach(c => { if (!c.blob) return; const a = index.get(c.key) || []; a.push(c); index.set(c.key, a); });
+        sets = (await all('sets')).sort((a, b) => a.createdAt - b.createdAt);
+        const s = await get('kv', 'settings'); if (s) { this.on = s.on !== false; if (!this.childSet) this.active = s.active || ''; }
+        this.loaded = true; subs.forEach(f => { try { f(); } catch (e) {} });
+        return clips.length;
+      },
+      /* the best clip for this text: the chosen voice first, then the newest recording */
+      find(text, lang) {
+        const a = index.get(keyOf(text, lang)); if (!a || !a.length) return null;
+        return a.find(c => c.set === this.active) || a.slice().sort((x, y) => y.updatedAt - x.updatedAt)[0];
+      },
+      has(text, lang) { return !!this.find(text, lang); },
+      count() { let n = 0; index.forEach(a => n += a.length); return n; },
+      /* split a text into pieces: sentences, then the longest recorded phrases inside
+         each sentence. Returns null when nothing in it is recorded. */
+      plan(text, lang) {
+        if (!this.on || !this.loaded || !index.size || !text) return null;
+        const whole = this.find(text, lang); if (whole) return [{ clip: whole, text }];
+        const sentences = String(text).match(/[^.!?¡¿؟۔]+[.!?؟۔]*/g) || [text];
+        const out = []; let any = false;
+        sentences.forEach(s => {
+          if (!norm(s)) return;
+          const c = this.find(s, lang); if (c) { out.push({ clip: c, text: s }); any = true; return; }
+          const w = s.trim().split(/\s+/), parts = []; let ok = true;
+          for (let i = 0; i < w.length;) {
+            let hit = null, j = Math.min(w.length, i + 6);
+            for (; j > i; j--) { if (!norm(w.slice(i, j).join(' '))) { hit = 'skip'; break; } const c2 = this.find(w.slice(i, j).join(' '), lang); if (c2) { hit = c2; break; } }
+            if (hit === 'skip') { i = j; continue; }
+            if (!hit) { ok = false; break; }
+            parts.push({ clip: hit, text: w.slice(i, j).join(' ') }); i = j;
+          }
+          if (ok && parts.length) { out.push(...parts); any = true; } else out.push({ text: s });
+        });
+        return any ? out : null;
+      },
+      url(c) { if (!urls.has(c.id)) urls.set(c.id, URL.createObjectURL(c.blob)); return urls.get(c.id); },
+      audio: null, seq: 0,
+      /* plays a plan; returns a handle with settable onend / onerror like an utterance */
+      play(plan, opts = {}) {
+        const my = ++this.seq, h = { recorded: true, onend: null, onerror: null, text: plan.map(p => p.text).join(' ') };
+        const finish = () => { if (my !== this.seq) return; this.audio = null; h.onend && h.onend(); opts.onend && opts.onend(); };
+        const next = i => {
+          if (my !== this.seq) return;
+          if (i >= plan.length) return finish();
+          const p = plan[i];
+          if (!p.clip) { const u = Speak.tts(p.text, opts); if (!u) return next(i + 1); u.onend = u.onerror = () => next(i + 1); return; }
+          try {
+            const a = new Audio(this.url(p.clip)); this.audio = a;
+            a.onended = () => next(i + 1);
+            a.onerror = () => { if (my !== this.seq) return; /* stopped, not broken: stay quiet */ const u = Speak.tts(p.text, opts); if (u) u.onend = u.onerror = () => next(i + 1); else next(i + 1); };
+            const pr = a.play(); if (pr && pr.catch) pr.catch(() => a.onerror());
+          } catch (e) { next(i + 1); }
+        };
+        next(0);
+        return h;
+      },
+      stopAudio() { this.seq++; if (this.audio) { try { this.audio.pause(); } catch (e) {} this.audio = null; } },
+      async save(text, blob, { set = this.active || '', lang, mime, ms } = {}) {
+        const key = keyOf(text, lang);
+        const old = (index.get(key) || []).find(c => c.set === set);
+        const c = await put('clips', Object.assign(old || {}, { key, text: String(text).trim(), lang: lang2(lang), set, blob, mime: mime || blob.type, ms: ms || 0, deleted: false }));
+        if (urls.has(c.id)) { URL.revokeObjectURL(urls.get(c.id)); urls.delete(c.id); }
+        await this.load(); this.tell(); return c;
+      },
+      async remove(id) { const c = await get('clips', id); if (c) { c.deleted = true; c.blob = null; await put('clips', c); } await this.load(); this.tell(); },
+      async list() { return (await all('clips')).filter(c => c.blob).sort((a, b) => a.text.localeCompare(b.text)); },
+      sets() { return sets.slice(); },
+      setName(id) { if (!id) return T('Grown-up'); const s = sets.find(x => x.id === id); return s ? s.name : T('Grown-up'); },
+      async addSet(name) { const s = await put('sets', { name: String(name).trim() || T('Grown-up') }); await this.load(); this.tell(); return s; },
+      async renameSet(id, name) { const s = await get('sets', id); if (s) { s.name = String(name).trim() || s.name; await put('sets', s); } await this.load(); this.tell(); },
+      async removeSet(id) {
+        const s = await get('sets', id); if (s) { s.deleted = true; await put('sets', s); }
+        for (const c of await all('clips')) if (c.set === id) { c.deleted = true; c.blob = null; await put('clips', c); }
+        if (this.active === id) await this.settings({ active: '' });
+        await this.load(); this.tell();
+      },
+      /* {active: set id ('' = any recording), on: false = built-in voice only} */
+      async settings(o) { const s = (await get('kv', 'settings')) || { id: 'settings' }; Object.assign(s, o); await put('kv', s); if ('active' in o) this.active = s.active; if ('on' in o) this.on = s.on !== false; this.tell(); return s; },
+      /* a child's own chosen voice (from the family record); '' falls back to the device setting */
+      useForChild(setId) { this.childSet = setId || ''; if (setId) this.active = setId; else this.load(); },
+      tell() { try { chan && chan.postMessage('changed'); } catch (e) {} },
+      onChange(f) { subs.add(f); return () => subs.delete(f); },
+
+      /* can this page record from the microphone? {ok, why: 'insecure'|'nomic'} */
+      canRecord() {
+        if (!window.isSecureContext) return { ok: false, why: 'insecure' };
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return { ok: false, why: 'nomic' };
+        return { ok: true };
+      },
+      mime() { const L = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm', 'audio/aac']; try { return L.find(m => MediaRecorder.isTypeSupported(m)) || ''; } catch (e) { return ''; } },
+
+      /* recording sheet. Resolves with the saved clip, or null. opts: {lang, set, title, editable} */
+      openRecorder(text, opts = {}) { return recorder(text, opts); },
+      /* grown-up page: voices, chosen voice, every recording, plus suggested texts to record */
+      openManager(opts = {}) { return manager(opts); }
+    };
+    if (chan) chan.onmessage = () => V.load();
+    V.ready = V.load().catch(() => 0);
+
+    /* ---------- UI (plain DOM, theme colours) ---------- */
+    const css = '.dpv-back{position:fixed;inset:0;z-index:9000;background:rgba(20,20,30,.45);display:flex;align-items:flex-end;justify-content:center}' +
+      '.dpv{background:var(--card,#fff);color:var(--ink,#222);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px 26px;box-shadow:0 -8px 30px rgba(0,0,0,.2);font:inherit}' +
+      '@media(min-width:620px){.dpv-back{align-items:center}.dpv{border-radius:22px}}' +
+      '.dpv h2{margin:0 0 6px;font-size:1.25rem}.dpv p{margin:6px 0;color:var(--sub,#666);font-size:.95rem}' +
+      '.dpv .dpv-say{font-size:1.5rem;font-weight:700;margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--soft,#eee);color:var(--ink,#222);word-break:break-word}' +
+      '.dpv input[type=text],.dpv select{font:inherit;font-size:1rem;padding:10px 12px;border-radius:12px;border:2px solid var(--soft,#ddd);background:var(--card,#fff);color:var(--ink,#222);width:100%;box-sizing:border-box}' +
+      '.dpv label.dpv-f{display:block;font-weight:600;margin:12px 0 4px;font-size:.95rem}' +
+      '.dpv .dpv-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}' +
+      '.dpv button,.dpv .dpv-fb{font:inherit;font-weight:700;border:0;border-radius:14px;padding:11px 16px;min-height:48px;background:var(--soft,#eee);color:var(--ink,#222);cursor:pointer;position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px}' +
+      '.dpv button.dpv-pri{background:var(--pri,#E89400);color:var(--onpri,#fff)}.dpv button.dpv-ghost{background:transparent;border:2px solid var(--soft,#ddd)}' +
+      '.dpv button:disabled{opacity:.45}.dpv .dpv-fb input{position:absolute;inset:0;opacity:0;cursor:pointer}' +
+      '.dpv .dpv-mic{width:108px;height:108px;border-radius:50%;justify-content:center;margin:8px auto;display:flex;background:var(--acc,#FF7A59);color:#fff;font-size:1rem;flex-direction:column;gap:2px}' +
+      '.dpv .dpv-mic.dpv-on{background:#D93B3B;animation:dpvp 1.2s infinite}@keyframes dpvp{50%{box-shadow:0 0 0 14px rgba(217,59,59,.2)}}[data-motion=off] .dpv .dpv-mic.dpv-on{animation:none}' +
+      '.dpv .dpv-mic svg{width:44px;height:44px}.dpv .dpv-msg{background:#FFF1D6;color:#5A4300;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.95rem}' +
+      '.dpv .dpv-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}.dpv .dpv-it{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--bg,#f6f6f6)}' +
+      '.dpv .dpv-it .dpv-tx{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis}.dpv .dpv-it small{display:block;font-weight:400;color:var(--sub,#666)}' +
+      '.dpv .dpv-it button{min-height:40px;padding:6px 10px}.dpv .dpv-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.dpv .dpv-x{min-width:48px;justify-content:center}' +
+      '.dpv .dpv-tabs{display:flex;gap:6px;margin:10px 0}.dpv .dpv-tabs button{flex:1;justify-content:center}.dpv .dpv-tabs button[aria-pressed=true]{background:var(--pri);color:var(--onpri)}';
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const MIC = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="25" rx="7" fill="currentColor"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7M17 43h14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
+    const STOP = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="12" width="24" height="24" rx="5" fill="currentColor"/></svg>';
+    function sheet(html) {
+      if (!document.getElementById('dpv-css')) { const st = document.createElement('style'); st.id = 'dpv-css'; st.textContent = css; document.head.appendChild(st); }
+      const b = document.createElement('div'); b.className = 'dpv-back';
+      b.innerHTML = '<div class="dpv" role="dialog" aria-modal="true" data-scan-root>' + html + '</div>';
+      document.body.appendChild(b); return b;
+    }
+    function setOptions(sel) {
+      return '<option value="">' + esc(T('Grown-up')) + '</option>' + sets.map(s => '<option value="' + esc(s.id) + '"' + (s.id === sel ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') +
+        '<option value="+">' + esc(T('+ New voice…')) + '</option>';
+    }
+
+    function recorder(text, opts) {
+      return new Promise(resolve => {
+        let set = opts.set != null ? opts.set : V.active || '';
+        const cur = text ? V.find(text, opts.lang) : null;
+        const cr = V.canRecord();
+        const b = sheet(
+          '<div class="dpv-top"><h2>' + esc(opts.title || T('Record your voice')) + '</h2><button class="dpv-x dpv-ghost" data-a="close" aria-label="' + esc(T('Close')) + '">✕</button></div>' +
+          (opts.editable || !text ? '<label class="dpv-f">' + esc(T('Words to say')) + '</label><input type="text" data-k="text" value="' + esc(text || '') + '">' : '<div class="dpv-say">' + esc(text) + '</div>') +
+          '<label class="dpv-f">' + esc(T('Whose voice')) + '</label><select data-k="set">' + setOptions(set) + '</select>' +
+          '<div data-k="newset" hidden><label class="dpv-f">' + esc(T('Name of the new voice')) + '</label><div class="dpv-row" style="margin-top:0"><input type="text" data-k="setname" placeholder="' + esc(T('e.g. Mum, Dad, Grandma')) + '" style="flex:1"><button data-a="addset" class="dpv-pri">' + esc(T('Add')) + '</button></div></div>' +
+          '<button class="dpv-mic" data-a="rec"' + (cr.ok ? '' : ' disabled') + '>' + MIC + '<span>' + esc(T('Record')) + '</span></button>' +
+          '<p data-k="hint" style="text-align:center">' + esc(cr.ok ? T('Tap, say the words, tap again to stop.') : '') + '</p>' +
+          '<div data-k="msg"></div>' +
+          '<div class="dpv-row"><button data-a="play" disabled>▶ ' + esc(T('Listen')) + '</button><button data-a="save" class="dpv-pri" disabled>' + esc(T('Save')) + '</button>' +
+          '<span class="dpv-fb">' + esc(T('Choose a sound file')) + '<input type="file" accept="audio/*" data-k="file"></span></div>' +
+          (cur ? '<div class="dpv-row"><button data-a="playold">▶ ' + esc(T('Saved recording')) + '</button><button data-a="del" class="dpv-ghost">' + esc(T('Delete recording')) + '</button></div>' : '') +
+          '<p>' + esc(T('When there is no recording, the device voice speaks instead.')) + '</p>');
+        const $ = s => b.querySelector(s);
+        const msg = t => { $('[data-k=msg]').innerHTML = t ? '<div class="dpv-msg" role="status">' + esc(t) + '</div>' : ''; };
+        if (!cr.ok) msg(cr.why === 'insecure' ? T('Recording needs the app to be opened from a secure https:// address. You can choose a sound file instead.') : T('This browser cannot record sound. You can choose a sound file instead.'));
+        let rec = null, stream = null, chunks = [], blob = null, mime = '', t0 = 0, tick = 0, ms = 0, auto = 0, prev = null;
+        const stopStream = () => { try { stream && stream.getTracks().forEach(t => t.stop()); } catch (e) {} stream = null; };
+        const close = val => { try { rec && rec.state !== 'inactive' && rec.stop(); } catch (e) {} stopStream(); clearInterval(tick); clearTimeout(auto); if (prev) prev.pause(); b.remove(); resolve(val || null); };
+        const mic = $('[data-a=rec]');
+        const setMic = on => { mic.classList.toggle('dpv-on', on); mic.innerHTML = (on ? STOP : MIC) + '<span>' + esc(on ? T('Stop') : (blob ? T('Again') : T('Record'))) + '</span>'; };
+        const ready = () => { $('[data-a=play]').disabled = !blob; $('[data-a=save]').disabled = !blob; };
+        const textNow = () => { const i = $('[data-k=text]'); return i ? i.value.trim() : text; };
+        async function start() {
+          msg(''); Speak.stop();
+          try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+          catch (e) { stopStream(); msg(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? T('The microphone is blocked. Allow the microphone for this site in the browser settings, or choose a sound file.') : T('No microphone was found. You can choose a sound file instead.')); return; }
+          mime = V.mime(); chunks = [];
+          try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); } catch (e) { stopStream(); msg(T('This browser cannot record sound. You can choose a sound file instead.')); return; }
+          rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+          rec.onstop = () => { stopStream(); clearInterval(tick); clearTimeout(auto); ms = Date.now() - t0; blob = chunks.length ? new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' }) : null; setMic(false); $('[data-k=hint]').textContent = blob ? T('Listen, then save.') : ''; ready(); if (blob) playBlob(blob); };
+          rec.start(); t0 = Date.now(); setMic(true);
+          tick = setInterval(() => { $('[data-k=hint]').textContent = Math.floor((Date.now() - t0) / 1000) + ' s'; }, 250);
+          auto = setTimeout(() => rec && rec.state === 'recording' && rec.stop(), 15000);
+        }
+        function playBlob(bl) { try { if (prev) prev.pause(); prev = new Audio(URL.createObjectURL(bl)); prev.play().catch(() => {}); } catch (e) {} }
+        b.addEventListener('click', async e => {
+          const a = e.target.closest('[data-a]'); if (!a) { if (e.target === b) close(); return; }
+          const k = a.dataset.a;
+          if (k === 'close') close();
+          else if (k === 'rec') { if (rec && rec.state === 'recording') rec.stop(); else start(); }
+          else if (k === 'play' && blob) playBlob(blob);
+          else if (k === 'playold' && cur) playBlob(cur.blob);
+          else if (k === 'del' && cur) { await V.remove(cur.id); close(null); }
+          else if (k === 'addset') { const n = $('[data-k=setname]').value.trim(); if (!n) return; const s = await V.addSet(n); set = s.id; $('[data-k=set]').innerHTML = setOptions(set); $('[data-k=newset]').hidden = true; }
+          else if (k === 'save' && blob) {
+            const t = textNow(); if (!t) { msg(T('Type the words first.')); return; }
+            const c = await V.save(t, blob, { set, lang: opts.lang, mime: blob.type, ms }); close(c);
+          }
+        });
+        $('[data-k=set]').addEventListener('change', e => { if (e.target.value === '+') { $('[data-k=newset]').hidden = false; $('[data-k=setname]').focus(); } else { set = e.target.value; $('[data-k=newset]').hidden = true; } });
+        $('[data-k=file]').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; if (f.size > 3e6) { msg(T('This file is too big. Please choose a short sound.')); return; } blob = f; ms = 0; ready(); $('[data-k=hint]').textContent = T('Listen, then save.'); playBlob(f); });
+        document.addEventListener('keydown', function esc2(e) { if (!b.isConnected) return document.removeEventListener('keydown', esc2); if (e.key === 'Escape') close(); });
+        (cr.ok ? mic : $('[data-a=close]')).focus();
+      });
+    }
+
+    function manager(opts) {
+      return new Promise(resolve => {
+        let tab = 'rec', q = '';
+        const b = sheet('<div data-k="body"></div>');
+        const body = b.querySelector('[data-k=body]');
+        const close = () => { b.remove(); off(); resolve(); };
+        const off = V.onChange(() => draw());
+        async function draw() {
+          const clips = await V.list(), L = lang2();
+          const have = new Set(clips.map(c => c.key));
+          const sugg = [...new Set((opts.suggest || []).map(s => String(s || '').trim()).filter(Boolean))].filter(s => !have.has(keyOf(s)));
+          const f = x => !q || norm(x).includes(norm(q));
+          const item = (t, c) => '<div class="dpv-it"><div class="dpv-tx">' + esc(t) + (c ? '<small>' + esc(V.setName(c.set)) + (c.lang !== L ? ' · ' + esc(c.lang) : '') + '</small>' : '') + '</div>' +
+            (c ? '<button data-a="play" data-id="' + esc(c.id) + '" aria-label="' + esc(T('Listen')) + '">▶</button>' : '') +
+            '<button data-a="rec" data-t="' + esc(t) + '" data-l="' + esc(c ? c.lang : '') + '" aria-label="' + esc(T('Record')) + '">🎙</button>' +
+            (c ? '<button data-a="del" data-id="' + esc(c.id) + '" aria-label="' + esc(T('Delete recording')) + '">✕</button>' : '') + '</div>';
+          body.innerHTML =
+            '<div class="dpv-top"><h2>' + esc(T('Recorded voices')) + '</h2><button class="dpv-x dpv-ghost" data-a="close" aria-label="' + esc(T('Close')) + '">✕</button></div>' +
+            '<p>' + esc(T('Record your own voice for words, cards and steps. The apps play it instead of the device voice.')) + '</p>' +
+            '<div class="dpv-tabs"><button data-a="tab" data-v="rec" aria-pressed="' + (tab === 'rec') + '">' + esc(T('Recordings')) + ' (' + clips.length + ')</button><button data-a="tab" data-v="voices" aria-pressed="' + (tab === 'voices') + '">' + esc(T('Voices')) + '</button></div>' +
+            (tab === 'voices' ?
+              '<label class="dpv-f">' + esc(T('Which voice to play')) + '</label><select data-k="use"><option value="off"' + (!V.on ? ' selected' : '') + '>' + esc(T('Device voice only')) + '</option><option value=""' + (V.on && !V.active ? ' selected' : '') + '>' + esc(T('Any recording')) + '</option>' +
+              sets.map(s => '<option value="' + esc(s.id) + '"' + (V.on && V.active === s.id ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select>' +
+              '<p>' + esc(T('A child can also have their own voice in their profile.')) + '</p>' +
+              '<div class="dpv-list">' + sets.map(s => '<div class="dpv-it"><input type="text" value="' + esc(s.name) + '" data-ren="' + esc(s.id) + '" aria-label="' + esc(T('Name')) + '" style="flex:1"><button data-a="delset" data-id="' + esc(s.id) + '" aria-label="' + esc(T('Delete voice')) + '">✕</button></div>').join('') + '</div>' +
+              '<div class="dpv-row"><input type="text" data-k="setname" placeholder="' + esc(T('e.g. Mum, Dad, Grandma')) + '" style="flex:1"><button class="dpv-pri" data-a="addset">' + esc(T('Add voice')) + '</button></div>'
+              :
+              '<div class="dpv-row"><button class="dpv-pri" data-a="new">🎙 ' + esc(T('Record new words')) + '</button></div>' +
+              '<label class="dpv-f">' + esc(T('Search')) + '</label><input type="text" data-k="q" value="' + esc(q) + '">' +
+              (clips.filter(c => f(c.text)).length ? '<div class="dpv-list">' + clips.filter(c => f(c.text)).map(c => item(c.text, c)).join('') + '</div>' : '<p>' + esc(T('No recordings yet.')) + '</p>') +
+              (sugg.length ? '<label class="dpv-f">' + esc(T('Not recorded yet')) + '</label><div class="dpv-list">' + sugg.filter(f).slice(0, 150).map(t => item(t, null)).join('') + '</div>' : ''));
+          const qi = body.querySelector('[data-k=q]'); if (qi && document.activeElement !== qi && q) { qi.focus(); qi.setSelectionRange(q.length, q.length); }
+        }
+        b.addEventListener('click', async e => {
+          const a = e.target.closest('[data-a]'); if (!a) { if (e.target === b) close(); return; }
+          const k = a.dataset.a, id = a.dataset.id;
+          if (k === 'close') close();
+          else if (k === 'tab') { tab = a.dataset.v; draw(); }
+          else if (k === 'play') { const c = (await V.list()).find(x => x.id === id); if (c) V.play([{ clip: c, text: c.text }]); }
+          else if (k === 'rec') await V.openRecorder(a.dataset.t, { lang: a.dataset.l || undefined });
+          else if (k === 'new') await V.openRecorder('', { editable: true });
+          else if (k === 'del') await V.remove(id);
+          else if (k === 'delset') await V.removeSet(id);
+          else if (k === 'addset') { const n = body.querySelector('[data-k=setname]').value.trim(); if (n) await V.addSet(n); }
+          draw();
+        });
+        b.addEventListener('change', async e => {
+          if (e.target.dataset.k === 'use') { const v = e.target.value; await V.settings(v === 'off' ? { on: false } : { on: true, active: v }); draw(); }
+          else if (e.target.dataset.ren) await V.renameSet(e.target.dataset.ren, e.target.value);
+        });
+        b.addEventListener('input', e => { if (e.target.dataset.k === 'q') { q = e.target.value; clearTimeout(b._t); b._t = setTimeout(draw, 250); } });
+        draw();
+      });
+    }
+
+    I18n.add('es', {
+      'Grown-up': 'Adulto', '+ New voice…': '+ Nueva voz…', 'Record your voice': 'Graba tu voz', 'Close': 'Cerrar', 'Words to say': 'Palabras que decir',
+      'Whose voice': 'De quién es la voz', 'Name of the new voice': 'Nombre de la nueva voz', 'e.g. Mum, Dad, Grandma': 'p. ej. Mamá, Papá, Abuela', 'Add': 'Añadir',
+      'Record': 'Grabar', 'Stop': 'Parar', 'Again': 'Otra vez', 'Tap, say the words, tap again to stop.': 'Toca, di las palabras y vuelve a tocar para parar.',
+      'Listen': 'Escuchar', 'Save': 'Guardar', 'Choose a sound file': 'Elegir un archivo de sonido', 'Saved recording': 'Grabación guardada', 'Delete recording': 'Borrar grabación',
+      'When there is no recording, the device voice speaks instead.': 'Si no hay grabación, habla la voz del dispositivo.',
+      'Recording needs the app to be opened from a secure https:// address. You can choose a sound file instead.': 'Para grabar, la app debe abrirse desde una dirección segura https://. También puedes elegir un archivo de sonido.',
+      'This browser cannot record sound. You can choose a sound file instead.': 'Este navegador no puede grabar sonido. Puedes elegir un archivo de sonido.',
+      'The microphone is blocked. Allow the microphone for this site in the browser settings, or choose a sound file.': 'El micrófono está bloqueado. Permite el micrófono para este sitio en los ajustes del navegador o elige un archivo de sonido.',
+      'No microphone was found. You can choose a sound file instead.': 'No se encontró un micrófono. Puedes elegir un archivo de sonido.',
+      'Listen, then save.': 'Escucha y luego guarda.', 'Type the words first.': 'Primero escribe las palabras.', 'This file is too big. Please choose a short sound.': 'El archivo es demasiado grande. Elige un sonido corto.',
+      'Recorded voices': 'Voces grabadas', 'Record your own voice for words, cards and steps. The apps play it instead of the device voice.': 'Graba tu propia voz para palabras, tarjetas y pasos. Las apps la usan en lugar de la voz del dispositivo.',
+      'Recordings': 'Grabaciones', 'Voices': 'Voces', 'Which voice to play': 'Qué voz usar', 'Device voice only': 'Solo la voz del dispositivo', 'Any recording': 'Cualquier grabación',
+      'A child can also have their own voice in their profile.': 'Cada niño también puede tener su propia voz en su perfil.', 'Name': 'Nombre', 'Delete voice': 'Borrar voz', 'Add voice': 'Añadir voz',
+      'Record new words': 'Grabar palabras nuevas', 'Search': 'Buscar', 'No recordings yet.': 'Aún no hay grabaciones.', 'Not recorded yet': 'Sin grabar todavía', 'Record my voice': 'Grabar mi voz', 'Recorded': 'Grabado'
+    });
+    I18n.add('fa', {
+      'Grown-up': 'بزرگ‌تر', '+ New voice…': '+ صدای تازه…', 'Record your voice': 'صدای خودتان را ضبط کنید', 'Close': 'بستن', 'Words to say': 'کلماتی که گفته شود',
+      'Whose voice': 'صدای چه کسی', 'Name of the new voice': 'نام صدای تازه', 'e.g. Mum, Dad, Grandma': 'مثلاً مامان، بابا، مادربزرگ', 'Add': 'افزودن',
+      'Record': 'ضبط', 'Stop': 'توقف', 'Again': 'دوباره', 'Tap, say the words, tap again to stop.': 'بزنید، کلمات را بگویید، دوباره بزنید تا ضبط تمام شود.',
+      'Listen': 'گوش دادن', 'Save': 'ذخیره', 'Choose a sound file': 'انتخاب فایل صوتی', 'Saved recording': 'صدای ذخیره‌شده', 'Delete recording': 'حذف صدای ضبط‌شده',
+      'When there is no recording, the device voice speaks instead.': 'اگر صدایی ضبط نشده باشد، صدای دستگاه صحبت می‌کند.',
+      'Recording needs the app to be opened from a secure https:// address. You can choose a sound file instead.': 'برای ضبط، برنامه باید از یک نشانی امن https:// باز شود. می‌توانید یک فایل صوتی انتخاب کنید.',
+      'This browser cannot record sound. You can choose a sound file instead.': 'این مرورگر نمی‌تواند صدا ضبط کند. می‌توانید یک فایل صوتی انتخاب کنید.',
+      'The microphone is blocked. Allow the microphone for this site in the browser settings, or choose a sound file.': 'میکروفون مسدود است. در تنظیمات مرورگر اجازهٔ میکروفون را برای این سایت بدهید یا یک فایل صوتی انتخاب کنید.',
+      'No microphone was found. You can choose a sound file instead.': 'میکروفونی پیدا نشد. می‌توانید یک فایل صوتی انتخاب کنید.',
+      'Listen, then save.': 'گوش دهید، بعد ذخیره کنید.', 'Type the words first.': 'اول کلمات را بنویسید.', 'This file is too big. Please choose a short sound.': 'این فایل خیلی بزرگ است. یک صدای کوتاه انتخاب کنید.',
+      'Recorded voices': 'صداهای ضبط‌شده', 'Record your own voice for words, cards and steps. The apps play it instead of the device voice.': 'صدای خودتان را برای کلمات، کارت‌ها و مراحل ضبط کنید. برنامه‌ها به جای صدای دستگاه آن را پخش می‌کنند.',
+      'Recordings': 'ضبط‌ها', 'Voices': 'صداها', 'Which voice to play': 'کدام صدا پخش شود', 'Device voice only': 'فقط صدای دستگاه', 'Any recording': 'هر صدای ضبط‌شده',
+      'A child can also have their own voice in their profile.': 'هر کودک می‌تواند در نمایهٔ خودش صدای خودش را هم داشته باشد.', 'Name': 'نام', 'Delete voice': 'حذف صدا', 'Add voice': 'افزودن صدا',
+      'Record new words': 'ضبط کلمات تازه', 'Search': 'جستجو', 'No recordings yet.': 'هنوز صدایی ضبط نشده.', 'Not recorded yet': 'هنوز ضبط نشده', 'Record my voice': 'ضبط صدای من', 'Recorded': 'ضبط‌شده'
+    });
+    return V;
+  })();
+
+  window.DP = { THEMES, Theme, Store, Hold, Speak, Sound, I18n, Scan, Voices, version: 3 };
+})();
+/* ===================== END DAYPEBBLES SHARED BLOCK ===================== */
+
+</script>
+<script>
+/* ==========================================================================
+   DAYPEBBLES FAMILY BLOCK  v2  (paste right after the SHARED BLOCK in every app)
+   Adds window.DP.Family and window.DP.Backup. Needs all apps on ONE origin,
+   e.g. https://example.org/daypebbles-home/, /daypebbles-routine/, ...
+   - Family : shared children + one pebble jar for every app
+              IndexedDB "daypebbles-family", stores children / pebbles / kv
+              children : {id, name, color, pic (emoji), photo (data URL), theme, lang, stage, voice}
+                         stage = 'little'|'growing'|'bright'|'big' (Family.STAGES), the
+                         starting point a parent picked; apps use it for starting
+                         content/sizes. voice = DP.Voices set id the child hears.
+                         lang = DP.I18n language id ('en','es','fa'); apps use it
+                         when they have no own language set for that child.
+              pebbles  : append-only {id, childId, app, kind, pebbles (+/-), at, date, note}
+                         id = "<app>:<ref>" when a ref is given, so writing the
+                         same event twice never counts it twice.
+              kv       : {id:'active', childId}
+              Balance = sum of pebbles, so it merges cleanly across devices.
+   - Backup : one combined backup of every DayPebbles database on this origin
+              { format:'daypebbles-backup', app:'all', schema:1, exportedAt,
+                dbs:{ 'daypebbles-routine': {stores:{name:[records]}}, ... } }
+              Blob fields become {__blob:'data:...'} (same as DP.Store).
+              Import merges by updatedAt; single-app backups load too.
+   ========================================================================== */
+(function () {
+  const DP = window.DP = window.DP || {};
+  const DBN = 'daypebbles-family', STORES = ['children', 'pebbles', 'kv'];
+  /* stage titles: a starting point, not a rule. Parents pick freely. */
+  const STAGES = [
+    { id: 'little',  from: 2,  to: 4,  name: 'Little Pebbles',  hint: 'about 2–4' },
+    { id: 'growing', from: 5,  to: 7,  name: 'Growing Pebbles', hint: 'about 5–7' },
+    { id: 'bright',  from: 8,  to: 12, name: 'Bright Pebbles',  hint: 'about 8–12' },
+    { id: 'big',     from: 13, to: 99, name: 'Big Pebbles',     hint: 'teens and adults' }
+  ];
+  const STAGE_PIC = {   /* pebbles that grow: 1 small .. 4 stacked */
+    little:  '<circle cx="24" cy="30" r="9"/>',
+    growing: '<ellipse cx="17" cy="32" rx="9" ry="7"/><ellipse cx="32" cy="30" rx="10" ry="9"/>',
+    bright:  '<ellipse cx="15" cy="34" rx="9" ry="7"/><ellipse cx="33" cy="33" rx="10" ry="8"/><ellipse cx="24" cy="19" rx="9" ry="8"/><path d="M38 8l2 5 5 1-5 2-2 5-2-5-5-2 5-1z"/>',
+    big:     '<ellipse cx="24" cy="39" rx="17" ry="6"/><ellipse cx="24" cy="28" rx="13" ry="6"/><ellipse cx="24" cy="18" rx="9" ry="5"/><ellipse cx="24" cy="9" rx="5" ry="4"/>'
+  };
+  if (DP.I18n) {
+    DP.I18n.add('es', { 'Little Pebbles': 'Piedritas pequeñas', 'Growing Pebbles': 'Piedritas que crecen', 'Bright Pebbles': 'Piedritas brillantes', 'Big Pebbles': 'Piedritas grandes',
+      'about 2–4': 'unos 2–4 años', 'about 5–7': 'unos 5–7 años', 'about 8–12': 'unos 8–12 años', 'teens and adults': 'adolescentes y adultos', 'Stage': 'Etapa', 'Starting point': 'Punto de partida' });
+    DP.I18n.add('fa', { 'Little Pebbles': 'سنگ‌ریزه‌های کوچک', 'Growing Pebbles': 'سنگ‌ریزه‌های در حال رشد', 'Bright Pebbles': 'سنگ‌ریزه‌های درخشان', 'Big Pebbles': 'سنگ‌ریزه‌های بزرگ',
+      'about 2–4': 'حدود ۲ تا ۴ سال', 'about 5–7': 'حدود ۵ تا ۷ سال', 'about 8–12': 'حدود ۸ تا ۱۲ سال', 'teens and adults': 'نوجوانان و بزرگسالان', 'Stage': 'مرحله', 'Starting point': 'نقطهٔ شروع' });
+  }
+  const tt = k => (DP.I18n ? DP.I18n.t(k) : k);
+  const APPS = {
+    routine: { name: 'My Day', db: 'daypebbles-routine', path: '../daypebbles-routine/index.html' },
+    games:   { name: 'Games',  db: 'daypebbles-games',   path: '../daypebbles-games/index.html' },
+    talk:    { name: 'Talk',   db: 'daypebbles-talk',    path: '../daypebbles-talk/index.html' },
+    home:    { name: 'Home',   db: 'daypebbles-family',  path: '../daypebbles-home/index.html' }
+  };
+  const now = () => Date.now();
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
+  const day = (t = now()) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+
+  /* ---------- raw IndexedDB helpers (any DayPebbles database) ---------- */
+  /* open an existing db without creating it; resolves null when it does not exist */
+  function openExisting(name) {
+    return new Promise(res => {
+      let created = false;
+      try {
+        const r = indexedDB.open(name);
+        r.onupgradeneeded = e => { if (e.oldVersion === 0) { created = true; r.transaction.abort(); } };
+        r.onsuccess = () => { const d = r.result; d.onversionchange = () => d.close(); res(d); };
+        r.onerror = () => res(null);
+        r.onblocked = () => res(null);
+      } catch (e) { res(null); }
+    });
+  }
+  /* for import into an app's database: never changes the version of an existing db
+     (an app with a fixed version would fail to open it). A missing db is created at
+     version 1 with the backup's stores; the app adds its own stores when it opens. */
+  function openForImport(name, stores) {
+    return openExisting(name).then(d => d || new Promise((res, rej) => {
+      const r = indexedDB.open(name, 1);
+      r.onupgradeneeded = () => stores.forEach(s => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); });
+      r.onsuccess = () => { const x = r.result; x.onversionchange = () => x.close(); res(x); };
+      r.onerror = () => rej(r.error);
+      r.onblocked = () => rej(new Error('Please close the other DayPebbles apps, then try again.'));
+    }));
+  }
+  /* open the family db making sure its stores exist (bumps the version if needed) */
+  function openWith(name, stores) {
+    return new Promise((res, rej) => {
+      const go = v => {
+        const r = v ? indexedDB.open(name, v) : indexedDB.open(name);
+        r.onupgradeneeded = () => { const d = r.result; stores.forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); }); };
+        r.onsuccess = () => {
+          const d = r.result;
+          const missing = stores.filter(s => !d.objectStoreNames.contains(s));
+          if (missing.length) { const nv = d.version + 1; d.close(); go(nv); return; }
+          d.onversionchange = () => d.close();
+          res(d);
+        };
+        r.onerror = () => rej(r.error);
+        r.onblocked = () => rej(new Error('Please close the other DayPebbles apps, then try again.'));
+      };
+      go(0);
+    });
+  }
+  const getAll = (d, s) => req(d.transaction(s, 'readonly').objectStore(s).getAll());
+
+  /* ---------- FAMILY ---------- */
+  let db = null, mem = null, opening = null;
+  const chan = ('BroadcastChannel' in window) ? new BroadcastChannel('daypebbles-family') : null;
+  const listeners = new Set();
+  const emit = what => { listeners.forEach(f => { try { f(what); } catch (e) {} }); };
+  if (chan) chan.onmessage = e => emit(e.data || {});
+  const tell = what => { try { chan && chan.postMessage(what); } catch (e) {} emit(what); };
+
+  function open() {
+    if (opening) return opening;
+    opening = (async () => {
+      try { if (!window.indexedDB) throw new Error('no idb'); db = await openWith(DBN, STORES); }
+      catch (e) { console.warn('Family store in memory only', e); db = null; mem = {}; STORES.forEach(s => mem[s] = new Map()); }
+      return !!db;
+    })();
+    return opening;
+  }
+  async function get(s, id) { await open(); return db ? req(db.transaction(s, 'readonly').objectStore(s).get(id)) : mem[s].get(id); }
+  async function all(s, withDeleted) { await open(); const a = db ? await getAll(db, s) : [...mem[s].values()]; return withDeleted ? a : a.filter(x => !x.deleted); }
+  async function put(s, o, { touch = true } = {}) {
+    await open(); const t = now();
+    if (!o.id) o.id = uid(); if (!o.createdAt) o.createdAt = t; if (touch || !o.updatedAt) o.updatedAt = t;
+    if (db) await req(db.transaction(s, 'readwrite').objectStore(s).put(o)); else mem[s].set(o.id, o);
+    return o;
+  }
+
+  const Family = {
+    APPS, day, uid, STAGES,
+    stage(id) { return STAGES.find(s => s.id === id) || null; },
+    stageName(id) { const s = this.stage(id); return s ? tt(s.name) : ''; },
+    stageHint(id) { const s = this.stage(id); return s ? tt(s.hint) : ''; },
+    /* small picture (svg string) for a stage, in currentColor */
+    stagePic(id, size = 40) { return '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" fill="currentColor" aria-hidden="true">' + (STAGE_PIC[id] || STAGE_PIC.little) + '</svg>'; },
+    /* the child's stage id, or fallback ('' when none set) */
+    stageOf(child, fallback = '') { return child && this.stage(child.stage) ? child.stage : fallback; },
+    /* index 0..3 for comparisons: stageRank('bright') = 2 */
+    stageRank(id) { const i = STAGES.findIndex(s => s.id === id); return i < 0 ? -1 : i; },
+    open,
+    async children() { return (await all('children')).sort((a, b) => (a.order ?? a.createdAt) - (b.order ?? b.createdAt)); },
+    async child(id) { const c = id && await get('children', id); return c && !c.deleted ? c : null; },
+    async saveChild(c) { const r = await put('children', c); tell({ type: 'children' }); return r; },
+    async removeChild(id) { const c = await get('children', id); if (c) { c.deleted = true; await put('children', c); } const a = await get('kv', 'active'); if (a && a.childId === id) await put('kv', { id: 'active', childId: '' }); tell({ type: 'children' }); },
+    /* the child who is using the device now (null when none chosen yet) */
+    async active() {
+      const a = await get('kv', 'active'); let c = a && await this.child(a.childId);
+      if (!c) { const list = await this.children(); if (list.length === 1) c = list[0]; }
+      try { DP.Voices && DP.Voices.useForChild(c && c.voice); } catch (e) {}
+      return c || null;
+    },
+    async setActive(id) { await put('kv', { id: 'active', childId: id || '' }); tell({ type: 'active', childId: id }); },
+    /* ?child=<id> on the URL (the home launcher adds it) chooses the child */
+    async fromURL() {
+      try { const id = new URLSearchParams(location.search).get('child'); if (id && await this.child(id)) await this.setActive(id); } catch (e) {}
+      return this.active();
+    },
+    /* add (or take away, n < 0) pebbles. ref makes it idempotent per app. */
+    async earn(n, { app = 'home', kind = 'earn', ref = '', childId, note = '', at } = {}) {
+      n = Math.round(Number(n) || 0); if (!n) return null;
+      if (!childId) { const c = await this.active(); if (!c) return null; childId = c.id; }
+      const id = ref ? app + ':' + ref : '';
+      if (id) { const cur = await get('pebbles', id); if (cur && !cur.deleted && cur.pebbles === n) return cur; }
+      const t = at || now();
+      const r = await put('pebbles', { id: id || undefined, childId, app, kind, pebbles: n, at: t, date: day(t), note });
+      tell({ type: 'pebbles', childId, app, n });
+      return r;
+    },
+    spend(n, opts = {}) { return this.earn(-Math.abs(n), Object.assign({ kind: 'spend' }, opts)); },
+    /* undo one event written with earn(..., {ref}) */
+    async unearn(app, ref) { const r = await get('pebbles', app + ':' + ref); if (r && !r.deleted) { r.deleted = true; await put('pebbles', r); tell({ type: 'pebbles', childId: r.childId, app }); } },
+    /* write a whole history at once (first link of an app). rows: [{ref, pebbles, at, kind, childId}] */
+    async sync(app, rows, childId) {
+      let n = 0;
+      for (const x of rows || []) {
+        const cid = x.childId || childId; if (!cid || !x.ref || !x.pebbles) continue;
+        const cur = await get('pebbles', app + ':' + x.ref); if (cur) continue;
+        await put('pebbles', { id: app + ':' + x.ref, childId: cid, app, kind: x.kind || 'earn', pebbles: Math.round(x.pebbles), at: x.at || now(), date: day(x.at || now()), note: x.note || '' }); n++;
+      }
+      if (n) tell({ type: 'pebbles', app });
+      return n;
+    },
+    async log(childId) { return (await all('pebbles')).filter(p => !childId || p.childId === childId).sort((a, b) => b.at - a.at); },
+    async balance(childId) { return (await this.log(childId)).reduce((a, p) => a + (p.pebbles || 0), 0); },
+    /* {total, today, todayByApp:{routine:3,...}} */
+    async summary(childId) {
+      const l = await this.log(childId), d = day(), byApp = {};
+      let total = 0, today = 0;
+      l.forEach(p => { total += p.pebbles || 0; if (p.date === d && p.pebbles > 0) { today += p.pebbles; byApp[p.app] = (byApp[p.app] || 0) + p.pebbles; } });
+      return { total, today, todayByApp: byApp };
+    },
+    /* pick the app's own profile for the active child.
+       local: that app's profile records. Returns {child, profile, isNew}:
+       profile = the one whose familyId is the child's id, or one with the same
+       name and no familyId yet (link it by saving familyId), else null (create one). */
+    match(child, local) {
+      if (!child) return { child: null, profile: null };
+      const live = (local || []).filter(p => !p.deleted);
+      let p = live.find(x => x.familyId === child.id);
+      if (!p) p = live.find(x => !x.familyId && String(x.name || '').trim().toLowerCase() === String(child.name || '').trim().toLowerCase());
+      return { child, profile: p || null, isNew: !p };
+    },
+    /* small settings records in the family kv store */
+    async getKV(id) { const r = await get('kv', id); return r && !r.deleted ? r : null; },
+    async setKV(rec) { const r = await put('kv', rec); tell({ type: 'kv', id: rec.id }); return r; },
+    onChange(f) { listeners.add(f); return () => listeners.delete(f); },
+    /* small "back home" link; put it in the kid screen's top bar */
+    homeURL(childId) { return APPS.home.path + (childId ? '?child=' + encodeURIComponent(childId) : ''); },
+    appURL(app, childId) { const a = APPS[app]; return a ? a.path + '?from=home' + (childId ? '&child=' + encodeURIComponent(childId) : '') : '#'; },
+    homeButton(childId) {
+      return '<a class="dp-home" href="' + this.homeURL(childId) + '" aria-label="Home"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M8 23 24 9l16 14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 21v17h22V21" fill="currentColor" opacity=".25"/><path d="M13 21v17h22V21" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg></a>';
+    },
+    /* true when this page was opened from the home launcher */
+    fromHome() { try { return new URLSearchParams(location.search).get('from') === 'home' || sessionStorage.getItem('dp-from-home') === '1'; } catch (e) { return false; } }
+  };
+  try { if (new URLSearchParams(location.search).get('from') === 'home') sessionStorage.setItem('dp-from-home', '1'); } catch (e) {}
+
+  /* ---------- BACKUP (every DayPebbles database at once) ---------- */
+  const toDataURL = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => rej(f.error); f.readAsDataURL(b); });
+  const fromDataURL = async u => (await fetch(u)).blob();
+  const DBS = ['daypebbles-family', 'daypebbles-routine', 'daypebbles-games', 'daypebbles-talk', 'daypebbles-voices'];
+
+  /* On a new device the apps write their starting cards and settings before a backup is loaded. Those are newer than the
+     backup but nobody made them, so the backup wins over a record that began after the backup's last change and was
+     hardly touched since (10 minutes). In every other case the newest change wins. */
+  const backupWins = (r, cur) => (r.updatedAt || 0) >= (cur.updatedAt || 0) || ((cur.createdAt || 0) > (r.updatedAt || 0) && (cur.updatedAt || 0) - (cur.createdAt || 0) < 600000);
+  const Backup = {
+    DBS,
+    /* {db: {stores:n, records:n}} for what exists on this device */
+    async inventory() {
+      const out = {};
+      for (const name of DBS) {
+        if (name === DBN) await open();
+        const d = name === DBN ? db : await openExisting(name);
+        if (!d) { if (name === DBN && mem) out[name] = { stores: STORES.length, records: [...Object.values(mem)].reduce((a, m) => a + m.size, 0) }; continue; }
+        let n = 0; for (const s of d.objectStoreNames) n += (await getAll(d, s)).length;
+        out[name] = { stores: d.objectStoreNames.length, records: n };
+        if (name !== DBN) d.close();
+      }
+      return out;
+    },
+    async exportAll({ includeMedia = true } = {}) {
+      const out = { format: 'daypebbles-backup', app: 'all', schema: 1, exportedAt: new Date().toISOString(), dbs: {} };
+      for (const name of DBS) {
+        if (name === DBN) await open();
+        const d = name === DBN ? db : await openExisting(name);
+        const part = { stores: {} };
+        if (!d) {
+          if (name === DBN && mem) STORES.forEach(s => part.stores[s] = [...mem[s].values()]);
+          else continue;
+        } else {
+          for (const s of d.objectStoreNames) {
+            const rows = [];
+            for (const r of await getAll(d, s)) {
+              const hasBlob = Object.values(r).some(v => v instanceof Blob);
+              if (!includeMedia && hasBlob) continue;
+              const c = {};
+              for (const [k, v] of Object.entries(r)) c[k] = v instanceof Blob ? { __blob: await toDataURL(v) } : v;
+              rows.push(c);
+            }
+            part.stores[s] = rows;
+          }
+          if (name !== DBN) d.close();
+        }
+        out.dbs[name] = part;
+      }
+      return out;
+    },
+    /* merges by updatedAt. Accepts the combined format or a single-app backup. Returns {db: changedCount} */
+    async importAll(data) {
+      if (!data || data.format !== 'daypebbles-backup') throw new Error('This is not a DayPebbles backup.');
+      let dbs = data.dbs;
+      if (!dbs && data.stores) { const name = data.app && data.app.startsWith('daypebbles-') ? data.app : 'daypebbles-' + (data.app || ''); if (!DBS.includes(name)) throw new Error('Unknown app in this backup.'); dbs = { [name]: { stores: data.stores } }; }
+      if (!dbs) throw new Error('This backup is empty.');
+      const result = {};
+      for (const [name, part] of Object.entries(dbs)) {
+        if (!DBS.includes(name) || !part || !part.stores) continue;
+        const stores = Object.keys(part.stores);
+        let d;
+        if (name === DBN) { await open(); d = db; }
+        else d = await openForImport(name, stores);
+        let n = 0;
+        for (const s of stores) {
+          if (d && !d.objectStoreNames.contains(s)) { result.skipped = (result.skipped || 0) + (part.stores[s] || []).length; continue; }
+          for (const row of part.stores[s] || []) {
+            if (!row || !row.id) continue;
+            const r = {};
+            for (const [k, v] of Object.entries(row)) r[k] = v && typeof v === 'object' && typeof v.__blob === 'string' ? await fromDataURL(v.__blob) : v;
+            if (!d) { const cur = mem[s] && mem[s].get(r.id); if (mem[s] && (!cur || backupWins(r, cur))) { mem[s].set(r.id, r); n++; } continue; }
+            const cur = await req(d.transaction(s, 'readonly').objectStore(s).get(r.id));
+            if (!cur || backupWins(r, cur)) { await req(d.transaction(s, 'readwrite').objectStore(s).put(r)); n++; }
+          }
+        }
+        if (d && name !== DBN) d.close();
+        result[name] = n;
+      }
+      tell({ type: 'children' }); tell({ type: 'pebbles' });
+      try { if (DP.Voices && result['daypebbles-voices']) { await DP.Voices.load(); DP.Voices.tell(); } } catch (e) {}
+      return result;
+    },
+    /* read one store of another app's database (read only, e.g. to find its children) */
+    async peek(name, store) {
+      const d = await openExisting(name); if (!d) return [];
+      try { return d.objectStoreNames.contains(store) ? (await getAll(d, store)).filter(x => !x.deleted) : []; } finally { d.close(); }
+    }
+  };
+
+  DP.Family = Family;
+  DP.Backup = Backup;
+  DP.familyVersion = 2;
+})();
+/* ===================== END DAYPEBBLES FAMILY BLOCK ===================== */
+
+</script>
+<script>
+/* ===================== DAYPEBBLES HOME ===================== */
+(async function () {
+const { Theme, Speak, Sound, Hold, Family, Backup, THEMES, I18n, Scan, Voices } = window.DP;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+
+/* ---------- words (English, Spanish, Persian) ---------- */
+I18n.add('en', {
+  who: 'Who is here?', hi: 'Hi {name}!', pebbles: 'pebbles', pebN: '{n} pebbles', today: '+{n} today', jarSay: 'You have {n} pebbles in your jar.',
+  app_routine: 'My Day', app_routine_sub: 'my pictures for today', app_games: 'Games', app_games_sub: 'play and learn', app_talk: 'Talk', app_talk_sub: 'say it with pictures', app_home: 'Home',
+  welcome: 'Welcome to DayPebbles', welcomeSub: 'Add the first child to begin. Each child has their own picture, colour and pebble jar, shared by every app.',
+  addChild: '＋ Add a child', foundTitle: 'Found in your apps', foundHint: 'These children already have a profile in My Day, Games or Talk. Add them here and each app links to the same child the next time it opens from Home.',
+  grownups: 'Grown-ups', holdLock: 'Grown-ups: press and hold', back: 'Back', done: 'Done', changeChild: '{name}. Change child', sayHello: 'Say hello',
+  tab_voices: 'Voices', stage: 'Stage', stageHint: 'A starting point that each app uses for its first cards, sizes and suggested routines. Pick what fits your child, not only their age. You can change it any time.', noStage: 'Not chosen',
+  voice: 'Voice they hear', voiceHint: 'Recorded voices play instead of the device voice in every app. Record them in Grown-ups → Voices.', voiceDefault: 'Same as the Voices setting',
+  voicesTitle: 'Recorded voices', voicesP: 'Record your own voice (or a grandparent, sibling or teacher) for words, cards, steps and praise. Every DayPebbles app plays the recording when it says the same words, and uses the device voice for anything not recorded.', openVoices: '🎙 Open recorded voices', nRec: '{n} recordings', voicesWho: 'Voices: {x}', voicesHttps: 'Recording needs the apps opened from a secure https:// address. Sound files can still be added.', voicesTip: 'Tip: the list suggests words from My Day and Talk that are not recorded yet.',
+  tab_children: 'Children', tab_pebbles: 'Pebbles', tab_backup: 'Backup', tab_settings: 'Settings', tab_help: 'Set up',
+  children: 'Children', edit: 'Edit', usingNow: 'using the device now', linkHint: 'Each app links its own profile to the child with the same name the first time it opens from here, then keeps that link even after a rename.',
+  addTitle: 'Add a child', editTitle: 'Edit {name}', name: 'Name', namePh: 'First name or nickname', picture: 'Picture', usePhoto: '📷 Use a photo', removePhoto: 'Remove photo',
+  colour: 'Colour', theme: 'Theme', themeHint: 'Used by Home and by each app that has not chosen its own theme for this child.',
+  language: 'Language', langHint: 'Words and the reading voice in Home, and in each app that has no language of its own for this child.',
+  removeChild: 'Remove child', cancel: 'Cancel', save: 'Save', typeName: 'Please type a name.', picFail: 'That picture could not be read.', added: '{name} added',
+  removeQ: 'Remove {name} from Home? Their pebbles stay in the backup, and each app keeps its own profile and progress.', remove: 'Remove',
+  addFirst: 'Add a child first.', jarOf: "{name}'s jar", fromEvery: '{n} pebbles from every app',
+  pebHint: 'My Day gives pebbles for steps and routines and spends them on rewards; Games gives pebbles for stars. Talk does not give pebbles, so talking is never a task.',
+  history: 'History', noPebbles: 'No pebbles yet. They show here as soon as the child earns some in My Day or Games.', fromGrownup: 'from a grown-up', takenGrownup: 'taken away by a grown-up',
+  backupTitle: 'One backup for every app', backupHint: 'Saves Home, My Day, Games and Talk in one file, with photos and recorded voices. Loading a backup adds what is missing and keeps the newest copy of anything changed in both places, so nothing is wiped.',
+  inv_family: 'Home (children and pebble jar)', items: '{n} saved items', notUsed: 'not used on this device yet', includeMedia: 'Include photos and voice recordings',
+  saveFile: 'Save backup file', copyText: 'Copy as text', loadTitle: 'Load a backup', loadHint: 'A whole-family backup from here, or a backup saved inside one app, both work. Close the other DayPebbles apps first.',
+  chooseFile: 'Choose backup file', pastePh: '…or paste backup text here', loadPasted: 'Load pasted text', saved: 'Backup saved', noDownload: 'Saving a file is not allowed here. Use Copy as text.',
+  copied: 'Copied. Paste it into a note or email to keep it safe.', selectCopy: 'Select the text below and copy it.', loaded: 'Loaded {n} items.', skipped: '{n} items are for a newer app version: update the apps, then load again.', badBackup: 'That backup could not be loaded.',
+  homeScreen: 'Home screen', show: 'Show {app}', readAloud: 'Read words aloud', softSounds: 'Soft sounds', lockSwitch: 'Grown-up hold to change child', lockSwitchHint: 'Turn this on when siblings share a device and should not switch to each other’s jar.',
+  homeLang: 'Language when no child is chosen',
+  switchTitle: 'Switch access', scanOff: 'Off', scanAuto: 'Auto scan', scanStep: 'Two switches', scanSpeed: 'Scan speed', scanSec: '{n} s', scanSpeak: 'Read each choice aloud',
+  scanHint: 'Auto scan: the highlight moves by itself and one switch (Space or Enter) chooses. Two switches: Space moves, Enter chooses.',
+  appsWhere: 'Where the apps are', appsWhereHint: 'Only change these if the apps are not in folders next to Home.',
+  setupTitle: 'Putting the apps together', setupP1: 'Host the four folders side by side on one HTTPS site, so they share one address (for example yoursite/daypebbles-home/ and yoursite/daypebbles-routine/). Then open Home on the tablet and choose “Add to Home Screen”. Open each app once while online so it works offline later.',
+  setupP2: 'Children, the pebble jar and the family backup live on this device only. No account and nothing sent anywhere.', setupHint: 'Grown-up areas in every app open with a 1.5 second press and hold. Update all four apps together.',
+  previewOpens: 'In the installed DayPebbles this opens {app} for {name}.',
+  th_sunny: 'Sunny', th_ocean: 'Ocean', th_jungle: 'Jungle', th_candy: 'Candy', th_space: 'Space', th_calm: 'Calm', colourN: 'Colour {n}'
+});
+I18n.add('es', {
+  th_sunny: 'Soleado', th_ocean: 'Océano', th_jungle: 'Selva', th_candy: 'Caramelo', th_space: 'Espacio', th_calm: 'Calma', colourN: 'Color {n}',
+  who: '¿Quién está aquí?', hi: '¡Hola, {name}!', pebbles: 'piedritas', pebN: '{n} piedritas', today: '+{n} hoy', jarSay: 'Tienes {n} piedritas en tu frasco.',
+  app_routine: 'Mi día', app_routine_sub: 'mis dibujos de hoy', app_games: 'Juegos', app_games_sub: 'jugar y aprender', app_talk: 'Hablar', app_talk_sub: 'dilo con dibujos', app_home: 'Inicio',
+  welcome: 'Bienvenidos a DayPebbles', welcomeSub: 'Añade al primer niño o niña para empezar. Cada uno tiene su dibujo, su color y su frasco de piedritas, el mismo en todas las apps.',
+  addChild: '＋ Añadir niño o niña', foundTitle: 'Encontrados en tus apps', foundHint: 'Estos niños ya tienen un perfil en Mi día, Juegos o Hablar. Añádelos aquí y cada app se unirá al mismo niño la próxima vez que se abra desde Inicio.',
+  grownups: 'Adultos', holdLock: 'Adultos: mantén pulsado', back: 'Atrás', done: 'Listo', changeChild: '{name}. Cambiar de niño', sayHello: 'Saludar',
+  tab_voices: 'Voces', stage: 'Etapa', stageHint: 'Un punto de partida que cada app usa para sus primeras tarjetas, tamaños y rutinas sugeridas. Elige lo que encaje con tu hijo o hija, no solo por la edad. Puedes cambiarlo cuando quieras.', noStage: 'Sin elegir',
+  voice: 'Voz que escucha', voiceHint: 'Las voces grabadas suenan en lugar de la voz del dispositivo en todas las apps. Grábalas en Adultos → Voces.', voiceDefault: 'La misma que en Voces',
+  voicesTitle: 'Voces grabadas', voicesP: 'Graba tu propia voz (o la de un abuelo, un hermano o una maestra) para palabras, tarjetas, pasos y elogios. Todas las apps de DayPebbles usan la grabación cuando dicen las mismas palabras, y la voz del dispositivo para lo que no esté grabado.', openVoices: '🎙 Abrir voces grabadas', nRec: '{n} grabaciones', voicesWho: 'Voces: {x}', voicesHttps: 'Para grabar, las apps deben abrirse desde una dirección segura https://. Aun así puedes añadir archivos de sonido.', voicesTip: 'Consejo: la lista sugiere palabras de Mi día y Hablar que aún no están grabadas.',
+  tab_children: 'Niños', tab_pebbles: 'Piedritas', tab_backup: 'Copia', tab_settings: 'Ajustes', tab_help: 'Instalar',
+  children: 'Niños', edit: 'Editar', usingNow: 'usa el dispositivo ahora', linkHint: 'Cada app une su propio perfil con el niño del mismo nombre la primera vez que se abre desde aquí, y mantiene esa unión aunque cambies el nombre.',
+  addTitle: 'Añadir niño o niña', editTitle: 'Editar a {name}', name: 'Nombre', namePh: 'Nombre o apodo', picture: 'Dibujo', usePhoto: '📷 Usar una foto', removePhoto: 'Quitar foto',
+  colour: 'Color', theme: 'Tema', themeHint: 'Lo usan Inicio y cada app que no tenga su propio tema para este niño.',
+  language: 'Idioma', langHint: 'Las palabras y la voz en Inicio, y en cada app que no tenga su propio idioma para este niño.',
+  removeChild: 'Quitar niño', cancel: 'Cancelar', save: 'Guardar', typeName: 'Escribe un nombre, por favor.', picFail: 'No se pudo leer esa imagen.', added: '{name} añadido',
+  removeQ: '¿Quitar a {name} de Inicio? Sus piedritas quedan en la copia, y cada app conserva su perfil y su progreso.', remove: 'Quitar',
+  addFirst: 'Primero añade un niño o niña.', jarOf: 'El frasco de {name}', fromEvery: '{n} piedritas de todas las apps',
+  pebHint: 'Mi día da piedritas por pasos y rutinas y las gasta en premios; Juegos da piedritas por estrellas. Hablar no da piedritas, así hablar nunca es una tarea.',
+  history: 'Historial', noPebbles: 'Aún no hay piedritas. Aparecerán aquí en cuanto gane alguna en Mi día o Juegos.', fromGrownup: 'de un adulto', takenGrownup: 'quitada por un adulto',
+  backupTitle: 'Una copia para todas las apps', backupHint: 'Guarda Inicio, Mi día, Juegos y Hablar en un archivo, con fotos y voces grabadas. Al cargar una copia se añade lo que falta y se queda lo más nuevo, así no se borra nada.',
+  inv_family: 'Inicio (niños y frasco)', items: '{n} cosas guardadas', notUsed: 'aún no se usa en este dispositivo', includeMedia: 'Incluir fotos y grabaciones de voz',
+  saveFile: 'Guardar archivo', copyText: 'Copiar como texto', loadTitle: 'Cargar una copia', loadHint: 'Sirve una copia de toda la familia hecha aquí o una copia hecha dentro de una app. Cierra antes las otras apps de DayPebbles.',
+  chooseFile: 'Elegir archivo', pastePh: '…o pega aquí el texto de la copia', loadPasted: 'Cargar el texto pegado', saved: 'Copia guardada', noDownload: 'Aquí no se puede guardar un archivo. Usa Copiar como texto.',
+  copied: 'Copiado. Pégalo en una nota o un correo para guardarlo.', selectCopy: 'Selecciona el texto de abajo y cópialo.', loaded: '{n} cosas cargadas.', skipped: '{n} cosas son de una versión más nueva: actualiza las apps y vuelve a cargar.', badBackup: 'No se pudo cargar esa copia.',
+  homeScreen: 'Pantalla de inicio', show: 'Mostrar {app}', readAloud: 'Leer en voz alta', softSounds: 'Sonidos suaves', lockSwitch: 'Mantener pulsado para cambiar de niño', lockSwitchHint: 'Actívalo si varios hermanos comparten el dispositivo y no deben usar el frasco del otro.',
+  homeLang: 'Idioma cuando no hay niño elegido',
+  switchTitle: 'Acceso por pulsador', scanOff: 'No', scanAuto: 'Barrido automático', scanStep: 'Dos pulsadores', scanSpeed: 'Velocidad', scanSec: '{n} s', scanSpeak: 'Leer cada opción en voz alta',
+  scanHint: 'Barrido automático: el resaltado avanza solo y un pulsador (Espacio o Intro) elige. Dos pulsadores: Espacio avanza, Intro elige.',
+  appsWhere: 'Dónde están las apps', appsWhereHint: 'Cámbialo solo si las apps no están en carpetas junto a Inicio.',
+  setupTitle: 'Juntar las apps', setupP1: 'Sube las cuatro carpetas juntas a un mismo sitio HTTPS, para que compartan una dirección (por ejemplo tusitio/daypebbles-home/ y tusitio/daypebbles-routine/). Abre Inicio en la tableta y elige “Añadir a pantalla de inicio”. Abre cada app una vez con internet para que luego funcione sin conexión.',
+  setupP2: 'Los niños, el frasco y la copia familiar se quedan solo en este dispositivo. Sin cuenta y sin enviar nada.', setupHint: 'Las zonas de adultos de todas las apps se abren manteniendo pulsado 1,5 segundos. Actualiza las cuatro apps a la vez.',
+  previewOpens: 'En DayPebbles instalado, esto abre {app} para {name}.'
+});
+I18n.add('fa', {
+  th_sunny: 'آفتابی', th_ocean: 'اقیانوس', th_jungle: 'جنگل', th_candy: 'آب‌نبات', th_space: 'فضا', th_calm: 'آرام', colourN: 'رنگ {n}',
+  who: 'کی اینجاست؟', hi: 'سلام {name}!', pebbles: 'سنگ‌ریزه', pebN: '{n} سنگ‌ریزه', today: '+{n} امروز', jarSay: 'تو {n} سنگ‌ریزه توی شیشه‌ات داری.',
+  app_routine: 'روز من', app_routine_sub: 'تصویرهای امروز من', app_games: 'بازی‌ها', app_games_sub: 'بازی کن و یاد بگیر', app_talk: 'حرف زدن', app_talk_sub: 'با تصویر بگو', app_home: 'خانه',
+  welcome: 'به DayPebbles خوش آمدید', welcomeSub: 'برای شروع، اولین کودک را اضافه کنید. هر کودک تصویر، رنگ و شیشهٔ سنگ‌ریزهٔ خودش را دارد که در همهٔ برنامه‌ها یکی است.',
+  addChild: '＋ افزودن کودک', foundTitle: 'پیداشده در برنامه‌ها', foundHint: 'این کودکان در روز من، بازی‌ها یا حرف زدن نمایه دارند. اینجا اضافه‌شان کنید تا هر برنامه دفعهٔ بعد که از خانه باز شود، به همین کودک وصل شود.',
+  grownups: 'بزرگ‌ترها', holdLock: 'بزرگ‌ترها: نگه دارید', back: 'برگشت', done: 'تمام', changeChild: '{name}. عوض کردن کودک', sayHello: 'سلام کن',
+  tab_voices: 'صداها', stage: 'مرحله', stageHint: 'نقطهٔ شروعی که هر برنامه برای اولین کارت‌ها، اندازه‌ها و روال‌های پیشنهادی به کار می‌برد. آنچه برای کودکتان مناسب است انتخاب کنید، نه فقط بر اساس سن. هر وقت خواستید می‌توانید عوضش کنید.', noStage: 'انتخاب نشده',
+  voice: 'صدایی که می‌شنود', voiceHint: 'صداهای ضبط‌شده در همهٔ برنامه‌ها به جای صدای دستگاه پخش می‌شوند. آن‌ها را در بزرگ‌ترها ← صداها ضبط کنید.', voiceDefault: 'مثل تنظیم صداها',
+  voicesTitle: 'صداهای ضبط‌شده', voicesP: 'صدای خودتان (یا پدربزرگ، خواهر و برادر یا معلم) را برای کلمات، کارت‌ها، مراحل و تشویق‌ها ضبط کنید. همهٔ برنامه‌های DayPebbles وقتی همان کلمات را می‌گویند صدای ضبط‌شده را پخش می‌کنند و برای بقیه از صدای دستگاه استفاده می‌کنند.', openVoices: '🎙 باز کردن صداهای ضبط‌شده', nRec: '{n} صدای ضبط‌شده', voicesWho: 'صداها: {x}', voicesHttps: 'برای ضبط، برنامه‌ها باید از نشانی امن https:// باز شوند. هنوز می‌توانید فایل صوتی اضافه کنید.', voicesTip: 'نکته: فهرست، کلماتی از روز من و حرف زدن را که هنوز ضبط نشده‌اند پیشنهاد می‌دهد.',
+  tab_children: 'کودکان', tab_pebbles: 'سنگ‌ریزه‌ها', tab_backup: 'پشتیبان', tab_settings: 'تنظیمات', tab_help: 'راه‌اندازی',
+  children: 'کودکان', edit: 'ویرایش', usingNow: 'الان از دستگاه استفاده می‌کند', linkHint: 'هر برنامه اولین بار که از اینجا باز شود، نمایهٔ خودش را به کودکی با همین نام وصل می‌کند و بعد از تغییر نام هم این اتصال می‌ماند.',
+  addTitle: 'افزودن کودک', editTitle: 'ویرایش {name}', name: 'نام', namePh: 'نام یا لقب', picture: 'تصویر', usePhoto: '📷 استفاده از عکس', removePhoto: 'حذف عکس',
+  colour: 'رنگ', theme: 'پوسته', themeHint: 'در خانه و در هر برنامه‌ای که برای این کودک پوستهٔ جدا ندارد استفاده می‌شود.',
+  language: 'زبان', langHint: 'کلمه‌ها و صدای خواندن در خانه و در هر برنامه‌ای که برای این کودک زبان جدا ندارد.',
+  removeChild: 'حذف کودک', cancel: 'لغو', save: 'ذخیره', typeName: 'لطفاً یک نام بنویسید.', picFail: 'این تصویر خوانده نشد.', added: '{name} اضافه شد',
+  removeQ: '{name} از خانه حذف شود؟ سنگ‌ریزه‌هایش در پشتیبان می‌ماند و هر برنامه نمایه و پیشرفت خودش را نگه می‌دارد.', remove: 'حذف',
+  addFirst: 'اول یک کودک اضافه کنید.', jarOf: 'شیشهٔ {name}', fromEvery: '{n} سنگ‌ریزه از همهٔ برنامه‌ها',
+  pebHint: 'روز من برای قدم‌ها و برنامه‌ها سنگ‌ریزه می‌دهد و آن‌ها را برای جایزه خرج می‌کند؛ بازی‌ها برای ستاره‌ها سنگ‌ریزه می‌دهد. حرف زدن سنگ‌ریزه نمی‌دهد تا حرف زدن هیچ‌وقت تکلیف نشود.',
+  history: 'تاریخچه', noPebbles: 'هنوز سنگ‌ریزه‌ای نیست. وقتی کودک در روز من یا بازی‌ها سنگ‌ریزه بگیرد اینجا دیده می‌شود.', fromGrownup: 'از طرف بزرگ‌تر', takenGrownup: 'برداشته‌شده توسط بزرگ‌تر',
+  backupTitle: 'یک پشتیبان برای همهٔ برنامه‌ها', backupHint: 'خانه، روز من، بازی‌ها و حرف زدن را با عکس‌ها و صداهای ضبط‌شده در یک فایل ذخیره می‌کند. بارگذاری پشتیبان چیزهای جاافتاده را اضافه می‌کند و تازه‌ترین نسخه را نگه می‌دارد؛ چیزی پاک نمی‌شود.',
+  inv_family: 'خانه (کودکان و شیشه)', items: '{n} مورد ذخیره‌شده', notUsed: 'هنوز در این دستگاه استفاده نشده', includeMedia: 'همراه با عکس‌ها و صداهای ضبط‌شده',
+  saveFile: 'ذخیرهٔ فایل پشتیبان', copyText: 'کپی به‌صورت متن', loadTitle: 'بارگذاری پشتیبان', loadHint: 'پشتیبان کل خانواده از اینجا یا پشتیبانی که داخل یک برنامه ساخته شده، هر دو کار می‌کنند. اول برنامه‌های دیگر DayPebbles را ببندید.',
+  chooseFile: 'انتخاب فایل پشتیبان', pastePh: '…یا متن پشتیبان را اینجا بچسبانید', loadPasted: 'بارگذاری متن', saved: 'پشتیبان ذخیره شد', noDownload: 'اینجا ذخیرهٔ فایل ممکن نیست. از «کپی به‌صورت متن» استفاده کنید.',
+  copied: 'کپی شد. آن را در یادداشت یا ایمیل نگه دارید.', selectCopy: 'متن پایین را انتخاب و کپی کنید.', loaded: '{n} مورد بارگذاری شد.', skipped: '{n} مورد برای نسخهٔ جدیدتر برنامه است: برنامه‌ها را به‌روز کنید و دوباره بارگذاری کنید.', badBackup: 'این پشتیبان بارگذاری نشد.',
+  homeScreen: 'صفحهٔ خانه', show: 'نمایش {app}', readAloud: 'خواندن با صدای بلند', softSounds: 'صداهای ملایم', lockSwitch: 'برای عوض کردن کودک، بزرگ‌تر نگه دارد', lockSwitchHint: 'وقتی خواهر و برادرها یک دستگاه دارند و نباید از شیشهٔ هم استفاده کنند، روشنش کنید.',
+  homeLang: 'زبان وقتی کودکی انتخاب نشده',
+  switchTitle: 'دسترسی با کلید', scanOff: 'خاموش', scanAuto: 'پویش خودکار', scanStep: 'دو کلید', scanSpeed: 'سرعت پویش', scanSec: '{n} ثانیه', scanSpeak: 'خواندن هر گزینه با صدا',
+  scanHint: 'پویش خودکار: نشانگر خودش جلو می‌رود و یک کلید (فاصله یا Enter) انتخاب می‌کند. دو کلید: فاصله جلو می‌برد، Enter انتخاب می‌کند.',
+  appsWhere: 'برنامه‌ها کجا هستند', appsWhereHint: 'فقط اگر برنامه‌ها در پوشه‌های کنار خانه نیستند تغییر دهید.',
+  setupTitle: 'کنار هم گذاشتن برنامه‌ها', setupP1: 'چهار پوشه را کنار هم روی یک سایت HTTPS بگذارید تا یک نشانی داشته باشند (مثلاً yoursite/daypebbles-home/ و yoursite/daypebbles-routine/). بعد خانه را روی تبلت باز کنید و «افزودن به صفحهٔ اصلی» را بزنید. هر برنامه را یک بار با اینترنت باز کنید تا بعداً بدون اینترنت کار کند.',
+  setupP2: 'کودکان، شیشهٔ سنگ‌ریزه و پشتیبان خانواده فقط روی همین دستگاه می‌مانند. بدون حساب کاربری و بدون ارسال به جایی.', setupHint: 'بخش بزرگ‌ترها در همهٔ برنامه‌ها با ۱٫۵ ثانیه نگه داشتن باز می‌شود. هر چهار برنامه را با هم به‌روز کنید.',
+  previewOpens: 'در DayPebbles نصب‌شده، این دکمه {app} را برای {name} باز می‌کند.'
+});
+
+const t = (k, v) => I18n.t(k, v);
+const num = n => Number(n).toLocaleString(I18n.lang === 'fa' ? 'fa-IR' : I18n.lang);
+const appName = a => t('app_' + a);
+
+const PICS = ['🦊', '🐻', '🐼', '🐸', '🦁', '🐯', '🐨', '🐵', '🐶', '🐱', '🐰', '🦄', '🐙', '🐢', '🦋', '🐝', '🐳', '🦖', '🚀', '🚂', '🚗', '⚽', '🌈', '⭐', '🌻', '🍓', '🎈', '🎸'];
+const COLORS = ['#FFC94D', '#FF8A65', '#F06292', '#BA68C8', '#7986CB', '#4FC3F7', '#4DB6AC', '#81C784', '#AED581', '#A1887F'];
+const APPC = { routine: '#FFB020', games: '#7E63E8', talk: '#22B8A7', home: '#E89400' };
+const ICON = {
+  routine: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="70" cy="28" r="15" fill="#FFF3B0"/><g stroke="#FFF3B0" stroke-width="5" stroke-linecap="round"><path d="M70 4v6M70 46v6M46 28h6M88 28h6M53 11l4 4M83 41l4 4M87 11l-4 4"/></g><rect x="12" y="34" width="52" height="58" rx="10" fill="#fff"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M21 50l5 5 9-10" stroke="#3FA66B" stroke-width="6"/><path d="M21 72l5 5 9-10" stroke="#3FA66B" stroke-width="6"/></g><g fill="#E6D7B5"><rect x="42" y="47" width="15" height="7" rx="3.5"/><rect x="42" y="69" width="15" height="7" rx="3.5"/></g></svg>`,
+  games: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 34h18a8 8 0 1 1 16 0h18v18a8 8 0 1 0 0 16v18H52a8 8 0 1 1-16 0H18z" fill="#fff"/><path d="M44 50l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8.1L44 68.6l-7.2 3.8 1.4-8.1-5.9-5.7 8.1-1.2z" fill="#FFC94D"/><circle cx="80" cy="20" r="9" fill="#FFD9F0"/><circle cx="88" cy="40" r="5" fill="#FFD9F0"/></svg>`,
+  talk: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 22a10 10 0 0 1 10-10h52a10 10 0 0 1 10 10v36a10 10 0 0 1-10 10H44L26 84V68h-2a10 10 0 0 1-10-10z" fill="#fff"/><circle cx="34" cy="40" r="7" fill="#22B8A7"/><circle cx="50" cy="40" r="7" fill="#FFC94D"/><circle cx="66" cy="40" r="7" fill="#FF8A65"/></svg>`,
+  speak: `<svg viewBox="0 0 48 48" aria-hidden="true" class="flip"><path d="M8 19h8l11-9v28l-11-9H8z" fill="currentColor"/><path d="M33 17c3 4 3 10 0 14M38 12c6 7 6 17 0 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`,
+  lock: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8" fill="currentColor"/><path d="M8 42c0-9 7-15 16-15s16 6 16 15z" fill="currentColor"/></svg>`,
+  back: `<svg viewBox="0 0 48 48" aria-hidden="true" class="flip"><path d="M29 10 15 24l14 14" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  check: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 25l9 9 19-20" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+const jarSVG = (n, color = 'var(--pri)') => {
+  const k = Math.min(n, 40), peb = [];
+  for (let i = 0; i < k; i++) { const r = Math.floor(i / 6), c = i % 6, x = 42 + c * 19 + (r % 2 ? 9 : 0), y = 170 - r * 15; if (x < 150) peb.push(`<ellipse cx="${x}" cy="${y}" rx="10" ry="7.5" fill="${['#FFC94D', '#FF8A65', '#7E63E8', '#22B8A7', '#81C784', '#F06292'][i % 6]}" transform="rotate(${(i * 37) % 30 - 15} ${x} ${y})"/>`); }
+  return `<svg class="jar" viewBox="0 0 180 200" aria-hidden="true"><rect x="42" y="6" width="96" height="22" rx="8" fill="${color}"/><path d="M36 34h108c6 0 10 4 10 10v130c0 12-10 20-22 20H48c-12 0-22-8-22-20V44c0-6 4-10 10-10z" fill="color-mix(in srgb,var(--soft) 60%,#fff)" stroke="var(--edge)" stroke-width="4"/>${peb.join('')}<path d="M40 50v60" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/></svg>`;
+};
+const avatar = c => `<span class="av" style="--c:${esc(c?.color || '#FFE3A3')}">${c?.photo ? `<img src="${esc(c.photo)}" alt="">` : esc(c?.pic || '🙂')}</span>`;
+
+/* ---------- state ---------- */
+await Family.open();
+const DEF = { id: 'home', show: { routine: true, games: true, talk: true }, paths: {}, lockSwitch: false, speak: true, sounds: true, lang: 'en', scan: 'off', scanMs: 1500, scanSpeak: true };
+const H = Object.assign({}, DEF, (await Family.getKV('home')) || {});
+H.show = Object.assign({}, DEF.show, H.show || {});
+const saveH = () => Family.setKV(H);
+let kid = await Family.fromURL();
+let view = 'home', gTab = 'children', pebKid = null;
+
+const inPreview = (() => { try { return window.top !== window.self && !window.top.location.href; } catch (e) { return true; } })();
+const say = (s, o) => { if (H.speak) Speak.say(s, o); };
+Sound.on = H.sounds !== false;
+function toast(s, ms = 2800) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = s; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
+function applyLook() {
+  Theme.apply((kid && kid.theme) || H.theme || 'sunny');
+  const l = (kid && kid.lang) || H.lang || 'en';
+  if (I18n.lang !== l || document.documentElement.lang !== l) I18n.setLang(l);
+  document.title = 'DayPebbles';
+}
+function applyScan() {
+  if (H.scan === 'off' || view === 'grown') { if (Scan.on) Scan.stop(); return; }
+  Scan.start({ mode: H.scan === 'step' ? 'step' : 'auto', ms: H.scanMs || 1500, speak: !!H.scanSpeak });
+}
+
+/* ---------- screens ---------- */
+async function render() {
+  applyLook();
+  const kids = await Family.children();
+  if (!kids.length) await welcome();
+  else if (view === 'grown') await grown();
+  else if (view === 'who' || !kid) await who(kids);
+  else await home();
+  applyScan();
+}
+
+async function welcome() {
+  if (view === 'grown') return grown();
+  const found = await foundInApps([]);
+  app.innerHTML = `<div class="top"><span class="grow"></span>${langPicker()}</div>
+  <div class="center" style="margin:auto;max-width:620px">
+    <div class="pop">${jarSVG(12)}</div>
+    <h1 style="font-size:clamp(32px,6vw,44px)">${esc(t('welcome'))}</h1>
+    <p class="muted" style="margin:0">${esc(t('welcomeSub'))}</p>
+    <button class="btn pri" id="add">${esc(t('addChild'))}</button>
+    ${foundPanel(found)}
+  </div>`;
+  $('#add').onclick = () => editChild(null, 0);
+  bindFound(found, 0);
+  $$('[data-lang]').forEach(b => b.onclick = async () => { H.lang = b.dataset.lang; await saveH(); render(); });
+}
+const langPicker = () => `<div class="row" role="group" aria-label="${esc(t('language'))}">${Object.entries(I18n.langs).map(([id, L]) => `<button class="btn small${I18n.lang === id ? ' pri' : ''}" data-lang="${id}" lang="${id}">${esc(L.name)}</button>`).join('')}</div>`;
+const foundPanel = found => found.length ? `<div class="panel" style="width:100%;text-align:start"><h3>${esc(t('foundTitle'))}</h3><p class="hint">${esc(t('foundHint'))}</p><div class="found">${found.map((f, i) => `<button class="btn small soft" data-f="${i}">＋ ${esc(f.name)} <span class="muted">(${esc(f.apps.map(appName).join(', '))})</span></button>`).join('')}</div></div>` : '';
+function bindFound(found, n) {
+  $$('[data-f]').forEach(b => b.onclick = async () => {
+    const f = found[+b.dataset.f];
+    const c = await Family.saveChild({ name: f.name, color: f.color || COLORS[(n * 3) % COLORS.length], pic: PICS[(n * 5) % PICS.length], theme: 'sunny', lang: H.lang || 'en', order: Date.now() });
+    if (!kid) { kid = c; await Family.setActive(c.id); }
+    toast(t('added', { name: f.name })); render();
+  });
+}
+
+/* children that the apps know about but Home does not yet */
+async function foundInApps(kids) {
+  const have = new Set(kids.map(k => k.name.trim().toLowerCase())), out = new Map();
+  for (const a of ['routine', 'games', 'talk']) {
+    let ps = []; try { ps = await Backup.peek(Family.APPS[a].db, 'profiles'); } catch (e) {}
+    ps.forEach(p => {
+      const n = String(p.name || '').trim(); if (!n || n === 'Me' || have.has(n.toLowerCase())) return;
+      const k = n.toLowerCase(), f = out.get(k) || { name: n, color: p.color, apps: [] };
+      if (!f.apps.includes(a)) f.apps.push(a); out.set(k, f);
+    });
+  }
+  return [...out.values()];
+}
+
+async function who(kids) {
+  app.innerHTML = `<div class="top">${kid ? `<button class="icon-btn" id="back" aria-label="${esc(t('back'))}">${ICON.back}</button>` : ''}<span class="grow"></span><button class="icon-btn" id="lock" data-noscan aria-label="${esc(t('holdLock'))}">${ICON.lock}</button></div>
+  <section class="who"><h1>${esc(t('who'))}</h1></section>
+  <div class="kids">${kids.map(k => `<button class="kid pop${kid && kid.id === k.id ? ' on' : ''}" data-k="${k.id}" aria-label="${esc(k.name)}">${avatar(k)}<b>${esc(k.name)}</b></button>`).join('')}</div>`;
+  say(t('who'));
+  $$('[data-k]').forEach(b => b.onclick = async () => {
+    Sound.tap(); kid = await Family.child(b.dataset.k); await Family.setActive(kid.id); view = 'home';
+    applyLook(); say(t('hi', { name: kid.name }), { excited: true }); render();
+  });
+  if ($('#back')) $('#back').onclick = () => { view = 'home'; render(); };
+  Hold.attach($('#lock'), openGrown);
+}
+function openGrown() { view = 'grown'; render(); }
+
+async function home() {
+  const s = await Family.summary(kid.id), total = Math.max(0, s.total);
+  const shown = ['routine', 'games', 'talk'].filter(a => H.show[a]);
+  app.innerHTML = `<div class="top">
+      <button class="chip" id="me" aria-label="${esc(t('changeChild', { name: kid.name }))}">${avatar(kid)}<span>${esc(kid.name)}</span></button>
+      <span class="grow"></span>
+      <button class="icon-btn" id="lock" data-noscan aria-label="${esc(t('holdLock'))}">${ICON.lock}</button></div>
+    <div class="hello"><h1>${esc(t('hi', { name: kid.name }))}</h1><button class="say" id="sayhi" aria-label="${esc(t('sayHello'))}">${ICON.speak}</button>${kid.stage ? `<span class="stage-pill" title="${esc(Family.stageHint(kid.stage))}">${Family.stagePic(kid.stage, 26)}${esc(Family.stageName(kid.stage))}</span>` : ''}</div>
+    <div class="main">
+      <div class="tiles">${shown.map(a => `<a class="tile pop" href="${esc(appURL(a))}" data-app="${a}" style="--tc:${APPC[a]}" aria-label="${esc(appName(a))}"><span class="pic">${ICON[a]}</span><span class="txt"><b>${esc(appName(a))}</b><small>${esc(t('app_' + a + '_sub'))}</small>${s.todayByApp[a] ? `<span class="pill" style="--pc:${APPC[a]}"><i></i>${esc(t('today', { n: num(s.todayByApp[a]) }))}</span>` : ''}</span></a>`).join('')}</div>
+      <button class="jar-card" id="jar" aria-label="${esc(t('pebN', { n: num(total) }))}">${jarSVG(total)}<div><div class="n">${num(total)}</div><div class="muted" style="font-weight:800">${esc(t('pebbles'))}</div>
+        ${s.today ? `<div class="today" style="margin-top:8px">${Object.entries(s.todayByApp).map(([a, n]) => `<span class="pill" style="--pc:${APPC[a] || 'var(--pri)'}"><i></i>${esc(appName(a))} +${num(n)}</span>`).join('')}</div>` : ''}</div></button>
+    </div>`;
+  $('#sayhi').onclick = () => say(t('hi', { name: kid.name }), { excited: true });
+  $('#jar').onclick = () => { Sound.step(); say(t('jarSay', { n: total })); };
+  const me = $('#me');
+  if (H.lockSwitch) { me.setAttribute('data-noscan', ''); Hold.attach(me, () => { view = 'who'; render(); }); }
+  else me.onclick = () => { Sound.tap(); view = 'who'; render(); };
+  Hold.attach($('#lock'), openGrown);
+  $$('.tile').forEach(el => el.onclick = e => {
+    e.preventDefault(); Sound.tap(); const a = el.dataset.app; say(appName(a));
+    if (inPreview) { toast(t('previewOpens', { app: appName(a), name: kid.name })); return; }
+    setTimeout(() => { location.href = el.href; }, H.speak ? 450 : 0);
+  });
+}
+function appURL(a) {
+  const base = (H.paths && H.paths[a]) || Family.APPS[a].path;
+  return base + (base.includes('?') ? '&' : '?') + 'from=home&child=' + encodeURIComponent(kid.id);
+}
+
+/* ---------- grown-ups ---------- */
+async function grown() {
+  const tabs = ['children', 'pebbles', 'voices', 'backup', 'settings', 'help'];
+  app.innerHTML = `<div class="top"><h2 class="grow" style="font-size:30px">${esc(t('grownups'))}</h2><button class="icon-btn" id="done" aria-label="${esc(t('done'))}">${ICON.check}</button></div>
+    <div class="tabs" role="tablist">${tabs.map(id => `<button role="tab" aria-selected="${gTab === id}" data-t="${id}">${esc(t('tab_' + id))}</button>`).join('')}</div>
+    <div id="gbody" class="list"></div>`;
+  $('#done').onclick = () => { view = 'home'; render(); };
+  $$('[data-t]').forEach(b => b.onclick = () => { gTab = b.dataset.t; grown(); });
+  await ({ children: gChildren, pebbles: gPebbles, voices: gVoices, backup: gBackup, settings: gSettings, help: gHelp })[gTab]($('#gbody'));
+}
+
+async function gChildren(el) {
+  const kids = await Family.children(), found = await foundInApps(kids);
+  el.innerHTML = `<div class="panel"><div class="row between"><h3>${esc(t('children'))}</h3><button class="btn small pri" id="add">${esc(t('addChild'))}</button></div>
+    <div class="list">${kids.map(k => `<div class="item">${avatar(k)}<div class="grow"><b>${esc(k.name)}</b><small>${k.stage ? esc(Family.stageName(k.stage)) + ' · ' : ''}${esc(t('th_' + (THEMES[k.theme] ? k.theme : 'sunny')))} · ${esc((I18n.langs[k.lang] || I18n.langs.en).name)}${kid && kid.id === k.id ? ' · ' + esc(t('usingNow')) : ''}</small></div><button class="btn small" data-e="${k.id}">${esc(t('edit'))}</button></div>`).join('') || `<p class="muted">${esc(t('addFirst'))}</p>`}</div>
+    <p class="hint">${esc(t('linkHint'))}</p></div>${foundPanel(found)}`;
+  $('#add').onclick = () => editChild(null, kids.length);
+  $$('[data-e]').forEach(b => b.onclick = async () => editChild(await Family.child(b.dataset.e)));
+  bindFound(found, kids.length);
+}
+
+function editChild(c, n = 0) {
+  const isNew = !c;
+  c = c ? { ...c } : { name: '', pic: PICS[(n * 5) % PICS.length], color: COLORS[(n * 3) % COLORS.length], theme: 'sunny', lang: I18n.lang, photo: '', order: Date.now() };
+  const m = document.createElement('div'); m.className = 'modal';
+  const draw = () => {
+    m.innerHTML = `<div class="panel" role="dialog" aria-modal="true" aria-label="${esc(isNew ? t('addTitle') : t('editTitle', { name: c.name }))}">
+      <div class="row between"><h3>${esc(isNew ? t('addTitle') : t('editTitle', { name: c.name }))}</h3>${avatar(c)}</div>
+      <label class="f">${esc(t('name'))}<input id="nm" maxlength="30" value="${esc(c.name)}" placeholder="${esc(t('namePh'))}" autocomplete="off"></label>
+      <div class="f"><b>${esc(t('picture'))}</b><div class="grid-pick">${PICS.map(p => `<button data-p="${p}" aria-pressed="${!c.photo && c.pic === p}">${p}</button>`).join('')}</div>
+        <div class="row"><button class="btn small" id="ph">${esc(t('usePhoto'))}</button>${c.photo ? `<button class="btn small" id="noph">${esc(t('removePhoto'))}</button>` : ''}<input type="file" id="file" accept="image/*" hidden></div></div>
+      <div class="f"><b>${esc(t('colour'))}</b><div class="row">${COLORS.map(x => `<button class="sw" style="--c:${x}" data-c="${x}" aria-label="${esc(t('colourN', { n: COLORS.indexOf(x) + 1 }))}" aria-pressed="${c.color === x}"></button>`).join('')}</div></div>
+      <div class="f"><b>${esc(t('stage'))}</b><p class="hint">${esc(t('stageHint'))}</p><div class="stages">${Family.STAGES.map(x => `<button data-st="${x.id}" aria-pressed="${c.stage === x.id}">${Family.stagePic(x.id, 34)}<b>${esc(Family.stageName(x.id))}</b><small>${esc(Family.stageHint(x.id))}</small></button>`).join('')}</div></div>
+      <div class="f"><b>${esc(t('voice'))}</b><p class="hint">${esc(t('voiceHint'))}</p><select id="vc"><option value="">${esc(t('voiceDefault'))}</option>${Voices.sets().map(v => `<option value="${esc(v.id)}"${c.voice === v.id ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}</select></div>
+      <div class="f"><b>${esc(t('language'))}</b><p class="hint">${esc(t('langHint'))}</p><div class="row">${Object.entries(I18n.langs).map(([id, L]) => `<button class="btn small${c.lang === id ? ' pri' : ''}" data-l="${id}" lang="${id}" aria-pressed="${c.lang === id}">${esc(L.name)}</button>`).join('')}</div></div>
+      <div class="f"><b>${esc(t('theme'))}</b><p class="hint">${esc(t('themeHint'))}</p><div class="themes">${Object.entries(THEMES).map(([id, th]) => `<button data-th="${id}" aria-pressed="${c.theme === id}" style="--tb:${th.bg};--ti:${th.ink};--tp:${th.pri}"><i></i>${esc(t('th_' + id))}</button>`).join('')}</div></div>
+      <div class="row between">${isNew ? '<span></span>' : `<button class="btn small danger" id="rm">${esc(t('removeChild'))}</button>`}<div class="row"><button class="btn" id="cancel">${esc(t('cancel'))}</button><button class="btn pri" id="save">${esc(t('save'))}</button></div></div>
+    </div>`;
+    const q = s => m.querySelector(s), nm = q('#nm');
+    nm.oninput = () => { c.name = nm.value; };
+    m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { c.pic = b.dataset.p; c.photo = ''; draw(); });
+    m.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { c.color = b.dataset.c; draw(); });
+    m.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { c.theme = b.dataset.th; draw(); });
+    m.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { c.lang = b.dataset.l; draw(); });
+    m.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { c.stage = c.stage === b.dataset.st ? '' : b.dataset.st; Sound.tap(); draw(); });
+    q('#vc').onchange = e => { c.voice = e.target.value; };
+    q('#ph').onclick = () => q('#file').click();
+    q('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { c.photo = await shrink(f, 256); draw(); } catch (er) { toast(t('picFail')); } };
+    if (q('#noph')) q('#noph').onclick = () => { c.photo = ''; draw(); };
+    q('#cancel').onclick = () => m.remove();
+    q('#save').onclick = async () => {
+      c.name = c.name.trim(); if (!c.name) { toast(t('typeName')); nm.focus(); return; }
+      const saved = await Family.saveChild(c); m.remove();
+      if (!kid) { kid = saved; await Family.setActive(saved.id); }
+      if (kid && kid.id === saved.id) kid = saved;
+      render();
+    };
+    if (q('#rm')) q('#rm').onclick = () => confirmBox(t('removeQ', { name: c.name }), t('remove'), async () => { await Family.removeChild(c.id); if (kid && kid.id === c.id) kid = await Family.active(); m.remove(); render(); });
+  };
+  draw(); document.body.appendChild(m); setTimeout(() => m.querySelector('#nm').focus(), 50);
+}
+function shrink(file, size) {
+  return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const s = Math.min(img.width, img.height), cv = document.createElement('canvas'); cv.width = cv.height = size; cv.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size); URL.revokeObjectURL(img.src); res(cv.toDataURL('image/jpeg', 0.82)); }; img.onerror = rej; img.src = URL.createObjectURL(file); });
+}
+function confirmBox(text, yes, fn) {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="panel" role="alertdialog" aria-modal="true"><p style="margin:0;font-size:20px">${esc(text)}</p><div class="row" style="justify-content:flex-end"><button class="btn" id="no">${esc(t('cancel'))}</button><button class="btn pri" id="yes">${esc(yes)}</button></div></div>`;
+  document.body.appendChild(m); m.querySelector('#no').onclick = () => m.remove(); m.querySelector('#yes').onclick = () => { m.remove(); fn(); };
+}
+
+async function gPebbles(el) {
+  const kids = await Family.children(); if (!kids.length) { el.innerHTML = `<div class="panel">${esc(t('addFirst'))}</div>`; return; }
+  if (!kids.find(k => k.id === pebKid)) pebKid = (kid && kids.find(k => k.id === kid.id)) ? kid.id : kids[0].id;
+  const k = kids.find(x => x.id === pebKid), log = await Family.log(k.id), bal = log.reduce((a, p) => a + p.pebbles, 0);
+  const loc = I18n.lang === 'fa' ? 'fa-IR' : I18n.lang;
+  const when = ms => new Date(ms).toLocaleString(loc, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const note = p => p.kind === 'gift' ? t('fromGrownup') : p.kind === 'adjust' && p.app === 'home' ? t('takenGrownup') : (p.note || '');
+  el.innerHTML = `${kids.length > 1 ? `<div class="tabs">${kids.map(x => `<button data-pk="${x.id}" aria-selected="${x.id === k.id}">${esc(x.photo ? '' : x.pic || '')} ${esc(x.name)}</button>`).join('')}</div>` : ''}
+    <div class="panel"><div class="row between"><div class="row">${avatar(k)}<div><h3>${esc(t('jarOf', { name: k.name }))}</h3><span class="muted">${esc(t('fromEvery', { n: num(bal) }))}</span></div></div>
+      <div class="row"><button class="btn small" data-adj="-1">− 1</button><button class="btn small pri" data-adj="1">＋ 1</button><button class="btn small pri" data-adj="5">＋ 5</button></div></div>
+      <p class="hint">${esc(t('pebHint'))}</p></div>
+    <div class="panel"><h3>${esc(t('history'))}</h3><div class="list">${log.slice(0, 80).map(p => `<div class="item"><span class="av dot" style="--c:${APPC[p.app] || 'var(--soft)'}">${esc((I18n.has('app_' + p.app) || I18n.has('app_' + p.app, 'en') ? appName(p.app) : (p.app || '?'))[0])}</span><div class="grow"><b>${esc(I18n.has('app_' + p.app, 'en') ? appName(p.app) : p.app)}</b>${note(p) ? ` <span class="muted">· ${esc(note(p))}</span>` : ''}<small>${esc(when(p.at))}</small></div><span class="amt${p.pebbles > 0 ? ' plus' : ''}" dir="ltr">${p.pebbles > 0 ? '+' : ''}${num(p.pebbles)}</span></div>`).join('') || `<p class="muted">${esc(t('noPebbles'))}</p>`}</div></div>`;
+  $$('[data-pk]').forEach(b => b.onclick = () => { pebKid = b.dataset.pk; grown(); });
+  $$('[data-adj]').forEach(b => b.onclick = async () => { const n = +b.dataset.adj; await Family.earn(n, { app: 'home', kind: n > 0 ? 'gift' : 'adjust', childId: k.id }); if (n > 0) Sound.step(); grown(); });
+}
+
+async function gVoices(el) {
+  await Voices.ready;
+  const cr = Voices.canRecord(), sets = Voices.sets();
+  el.innerHTML = `<div class="panel"><h3>${esc(t('voicesTitle'))}</h3><p>${esc(t('voicesP'))}</p>
+    <p class="muted"><b>${esc(t('nRec', { n: num(Voices.count()) }))}</b>${sets.length ? ' · ' + esc(t('voicesWho', { x: sets.map(s => s.name).join(', ') })) : ''}</p>
+    ${cr.ok ? '' : `<p class="hint" style="color:var(--ink)">${esc(t('voicesHttps'))}</p>`}
+    <div class="row"><button class="btn pri" id="ov">${esc(t('openVoices'))}</button></div><p class="hint">${esc(t('voicesTip'))}</p></div>`;
+  $('#ov').onclick = async () => {
+    const words = new Set([t('who'), ...(await Family.children()).map(k => t('hi', { name: k.name }))]);
+    try { (await Backup.peek('daypebbles-routine', 'cards')).forEach(c => c.label && words.add(c.say || c.label)); } catch (e) {}
+    try { (await Backup.peek('daypebbles-talk', 'words')).forEach(w => (w.say || w.label) && words.add(w.say || w.label)); } catch (e) {}
+    await Voices.openManager({ suggest: [...words] }); gVoices(el);
+  };
+}
+async function gBackup(el) {
+  const inv = await Backup.inventory();
+  const label = { 'daypebbles-family': t('inv_family'), 'daypebbles-routine': appName('routine'), 'daypebbles-games': appName('games'), 'daypebbles-talk': appName('talk') };
+  el.innerHTML = `<div class="panel"><h3>${esc(t('backupTitle'))}</h3><p class="hint">${esc(t('backupHint'))}</p>
+      <div class="list">${Object.keys(label).map(n => `<div class="item"><div class="grow"><b>${esc(label[n])}</b><small>${inv[n] ? esc(t('items', { n: num(inv[n].records) })) : esc(t('notUsed'))}</small></div>${inv[n] ? `<span style="color:var(--ok);width:30px">${ICON.check}</span>` : ''}</div>`).join('')}</div>
+      <label class="switch">${esc(t('includeMedia'))} <input type="checkbox" id="media" checked></label>
+      <div class="row"><button class="btn pri" id="dl">${esc(t('saveFile'))}</button><button class="btn" id="cp">${esc(t('copyText'))}</button></div></div>
+    <div class="panel"><h3>${esc(t('loadTitle'))}</h3><p class="hint">${esc(t('loadHint'))}</p>
+      <div class="row"><button class="btn" id="ld">${esc(t('chooseFile'))}</button><input type="file" id="file" accept="application/json,.json" hidden></div>
+      <textarea id="txt" dir="ltr" placeholder="${esc(t('pastePh'))}"></textarea><div class="row"><button class="btn" id="paste">${esc(t('loadPasted'))}</button></div></div>`;
+  const text = async () => JSON.stringify(await Backup.exportAll({ includeMedia: $('#media').checked }));
+  $('#dl').onclick = async () => { const ok = !inPreview && DP.Store.download(await text(), `daypebbles-all-${Family.day()}.json`); toast(ok ? t('saved') : t('noDownload')); };
+  $('#cp').onclick = async () => { const s = await text(); try { await navigator.clipboard.writeText(s); toast(t('copied')); } catch (e) { $('#txt').value = s; $('#txt').select(); toast(t('selectCopy')); } };
+  const load = async raw => {
+    try {
+      const r = await Backup.importAll(JSON.parse(raw)), skipped = r.skipped || 0; delete r.skipped;
+      const n = Object.values(r).reduce((a, b) => a + b, 0);
+      kid = await Family.active() || kid; toast(t('loaded', { n: num(n) }) + (skipped ? ' ' + t('skipped', { n: num(skipped) }) : ''), 4500); render();
+    } catch (e) { toast(e && e.message && !/JSON/.test(e.message) ? e.message : t('badBackup'), 4500); }
+  };
+  $('#ld').onclick = () => $('#file').click();
+  $('#file').onchange = async e => { const f = e.target.files[0]; if (f) load(await f.text()); };
+  $('#paste').onclick = () => { const v = $('#txt').value.trim(); if (v) load(v); };
+}
+
+async function gSettings(el) {
+  const sw = (id, label, on, extra = '') => `<label class="switch">${esc(label)} <input type="checkbox" id="${id}" ${on ? 'checked' : ''} ${extra}></label>`;
+  el.innerHTML = `<div class="panel"><h3>${esc(t('homeScreen'))}</h3>
+      ${['routine', 'games', 'talk'].map(a => `<label class="switch">${esc(t('show', { app: appName(a) }))} <input type="checkbox" data-show="${a}" ${H.show[a] ? 'checked' : ''}></label>`).join('')}
+      ${sw('sp', t('readAloud'), H.speak)}${sw('so', t('softSounds'), H.sounds !== false)}${sw('ls', t('lockSwitch'), H.lockSwitch)}
+      <p class="hint">${esc(t('lockSwitchHint'))}</p>
+      <div class="f"><b>${esc(t('homeLang'))}</b><div class="row">${Object.entries(I18n.langs).map(([id, L]) => `<button class="btn small${H.lang === id ? ' pri' : ''}" data-hl="${id}" lang="${id}">${esc(L.name)}</button>`).join('')}</div></div></div>
+    <div class="panel"><h3>${esc(t('switchTitle'))}</h3>
+      <div class="row">${['off', 'auto', 'step'].map(m => `<button class="btn small${H.scan === m ? ' pri' : ''}" data-scan="${m}" aria-pressed="${H.scan === m}">${esc(t('scan' + m[0].toUpperCase() + m.slice(1)))}</button>`).join('')}</div>
+      ${H.scan === 'auto' ? `<div class="f"><b>${esc(t('scanSpeed'))}</b><div class="row">${[1000, 1500, 2000, 3000].map(ms => `<button class="btn small${H.scanMs === ms ? ' pri' : ''}" data-ms="${ms}">${esc(t('scanSec', { n: num(ms / 1000) }))}</button>`).join('')}</div></div>` : ''}
+      ${H.scan !== 'off' ? sw('ssp', t('scanSpeak'), H.scanSpeak) : ''}
+      <p class="hint">${esc(t('scanHint'))}</p></div>
+    <div class="panel"><h3>${esc(t('appsWhere'))}</h3><p class="hint">${esc(t('appsWhereHint'))}</p>
+      ${['routine', 'games', 'talk'].map(a => `<label class="f">${esc(appName(a))}<input dir="ltr" data-path="${a}" value="${esc((H.paths || {})[a] || '')}" placeholder="${esc(Family.APPS[a].path)}"></label>`).join('')}</div>`;
+  $$('[data-show]').forEach(i => i.onchange = () => { H.show[i.dataset.show] = i.checked; saveH(); });
+  $('#sp').onchange = e => { H.speak = e.target.checked; saveH(); };
+  $('#so').onchange = e => { H.sounds = e.target.checked; Sound.on = H.sounds; saveH(); };
+  $('#ls').onchange = e => { H.lockSwitch = e.target.checked; saveH(); };
+  $$('[data-hl]').forEach(b => b.onclick = async () => { H.lang = b.dataset.hl; await saveH(); render(); });
+  $$('[data-scan]').forEach(b => b.onclick = async () => { H.scan = b.dataset.scan; await saveH(); grown(); });
+  $$('[data-ms]').forEach(b => b.onclick = async () => { H.scanMs = +b.dataset.ms; await saveH(); grown(); });
+  if ($('#ssp')) $('#ssp').onchange = e => { H.scanSpeak = e.target.checked; saveH(); };
+  $$('[data-path]').forEach(i => i.onchange = () => { H.paths = Object.assign({}, H.paths, { [i.dataset.path]: i.value.trim() }); saveH(); });
+}
+
+async function gHelp(el) {
+  el.innerHTML = `<div class="panel"><h3>${esc(t('setupTitle'))}</h3><p style="margin:0">${esc(t('setupP1'))}</p><p style="margin:0">${esc(t('setupP2'))}</p><p class="hint">${esc(t('setupHint'))}</p></div>`;
+}
+
+/* refresh when another app (in another tab) changes pebbles or children */
+Family.onChange(async e => { if (view !== 'home' || document.hidden || e.type === 'kv') return; if (e.type === 'children') kid = await Family.active() || kid; render(); });
+document.addEventListener('visibilitychange', async () => { if (!document.hidden && view === 'home') { kid = await Family.active() || kid; render(); } });
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !inPreview) navigator.serviceWorker.register('sw.js').catch(() => {});
+render();
+})();
+
+</script>
+</body>
+</html>

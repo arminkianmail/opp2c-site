@@ -121,7 +121,7 @@ section.in{padding:92px 0 0}.head p{color:var(--muted);max-width:40em;margin-top
   tabs.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = ([...tabs.children].indexOf(document.activeElement) + d + P.length) % P.length; show(i); tabs.children[i].focus(); });
   show(0);
 
-  V.training.forEach(v => $("tl").append(el("li", {}, el("b", {}, v.title), el("span", {}, v.who), el("span", { className: "n" }, v.time))));
+  V.training.filter(v => v.set === "By role").forEach(v => $("tl").append(el("li", {}, el("b", {}, v.title), el("span", {}, v.who), el("span", { className: "n" }, v.time))));
 
   // the form
   const F = $("f"), err = $("err"), ph = $("phone");

@@ -2555,6 +2555,7 @@ label.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .hfsend{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}.hfsend h3{margin:0}.hfsend .row{gap:8px;flex-wrap:wrap}.hfdone{margin-top:12px;cursor:pointer}
 @media (max-width:760px){ .hfpaste{display:none} .hfk label{flex:1 1 100%} .hfm b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical} .hflst a{flex-wrap:wrap;padding:12px} .hflst .hfm{flex:1 1 70%} }
 @media print{ .hfbtn{display:none!important} }
+.hf2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 14px}
 </style>
 <style id="opp-org">
 :root{--orgln:#94A6BF}
@@ -14528,28 +14529,44 @@ function kaHints(k,r,body){ const F=entFields(k,r).filter(f=>f.req&&KA_ADD[f.t])
    general ("Project › Budget & costs"), never a project, customer or file name, and can be changed or left out.
    Pictures are only added by the person and are redrawn, which removes the location and camera details phones store in them.
    HF.api is the store: this offline one keeps requests on the device, apart from the company's data (never in a backup,
-   company file or crew copy). The cloud version puts its own store in HF.api (client/cloud-help.js). */
-const HF_CONTACT="akian@opp2c.com";   // support email address. Empty = the email button opens a message with no address filled in.
+   company file or crew copy), and sends them to HF.url, which emails them to OPP2C. No email address is shown to anyone.
+   With no connection a request waits on the device and is sent by itself later. The id is made here, so the server takes
+   each request once. The cloud version puts its own store in HF.api (client/cloud-help.js). */
+const HF_APP="construction", HF_VER="39.3";
 const HF_KINDS={help:["❓","I need help","What are you trying to do, and what happens instead?"],bug:["🐞","Something is wrong","What did you do, what did you expect, and what happened?"],idea:["💡","I have an idea","What would make your work easier?"]};
 const HF_MAXTXT=4000;
-const HF={api:null,list:null,err:"",busy:false,page:"",shots:{},loadedFor:"",at:0,q:"",open:{}};
+const HF={url:"https://app.opp2c.com/api/feedback",sending:Promise.resolve(0),api:null,list:null,err:"",busy:false,page:"",shots:{},loadedFor:"",at:0,q:"",open:{}};
 function hfWho(){ return me?String((db.tenant&&db.tenant.id)||"")+"|"+me.id:""; }
 function hfCloud(){ return !!(HF.api&&HF.api.cloud); }
-function hfDraft(){ if(!ui.hf||ui.hf.who!==hfWho()) ui.hf={who:hfWho(),kind:"help",text:"",page:null,shot:null,rtext:"",rshot:null,rid:""}; return ui.hf; }
+function hfDraft(){ if(!ui.hf||ui.hf.who!==hfWho()) ui.hf={who:hfWho(),kind:"help",name:null,contact:null,text:"",page:null,shot:null,rtext:"",rshot:null,rid:""}; return ui.hf; }
 
 /* ---------- offline store: this device only, own database ---------- */
 const HFD={ _p:null, mem:{},
   open(){ return this._p||(this._p=new Promise((res,rej)=>{ const r=indexedDB.open("opp2c-help",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); })); },
   async get(k){ try{ const d=await this.open(); return await new Promise((res,rej)=>{ const q=d.transaction("kv").objectStore("kv").get(k); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); }); }catch(e){ return this.mem[k]||[]; } },
+  async keys(){ try{ const d=await this.open(); return await new Promise((res,rej)=>{ const q=d.transaction("kv").objectStore("kv").getAllKeys(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); }); }catch(e){ return Object.keys(this.mem); } },
   async put(k,v){ this.mem[k]=v; try{ const d=await this.open(); await new Promise((res,rej)=>{ const t=d.transaction("kv","readwrite"); t.objectStore("kv").put(v,k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); }); }catch(e){ throw new Error("This browser couldn't keep the request. Copy the text before you close the page."); } } };
 const HF_LOCAL={ cloud:false,
   list(){ return HFD.get(hfWho()); },
-  async create(d){ const k=hfWho(), L=await HFD.get(k), t=new Date().toISOString(), id="hr_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    L.unshift({id,no:L.reduce((m,r)=>Math.max(m,r.no||0),0)+1,kind:d.kind,page:d.page,auto:d.auto,status:"saved",at:t,msgs:[{id:id+"m",staff:false,at:t,text:d.text,shot:!!d.shot,img:d.shot||null}]}); await HFD.put(k,L); return {id}; },
-  async setStatus(id,s){ const k=hfWho(), L=await HFD.get(k), r=L.find(x=>x.id===id); if(r){ r.status=s; await HFD.put(k,L); } },
+  async create(d){ const k=hfWho(), L=await HFD.get(k), t=new Date().toISOString(), id=hfUuid();
+    L.unshift({id,no:L.reduce((m,r)=>Math.max(m,r.no||0),0)+1,kind:d.kind,name:d.name,contact:d.contact,page:d.page,auto:d.auto,status:"waiting",at:t,msgs:[{id:id+"m",staff:false,at:t,text:d.text,shot:!!d.shot,img:d.shot||null}]}); await HFD.put(k,L); await hfFlush(); const r=(await HFD.get(k)).find(x=>x.id===id); return {id,status:r?r.status:"sent"}; },
   async del(id){ const k=hfWho(), L=await HFD.get(k); await HFD.put(k,L.filter(x=>x.id!==id)); },
   async shot(r,m){ return m.img; } };
 HF.api=HF_LOCAL;
+function hfUuid(){ const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=b[6]&15|64; b[8]=b[8]&63|128; const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join(""); return h.replace(/^(.{8})(.{4})(.{4})(.{4})/,"$1-$2-$3-$4-"); }
+/* send everything that waits on this device, whoever wrote it. text/plain: a page opened from a file may then send without asking first */
+function hfFlush(){ return HF.sending=HF.sending.then(hfFlush1,hfFlush1); }   // one at a time
+async function hfFlush1(){ if(HF.api!==HF_LOCAL) return 0; let n=0;
+  for(const k of await HFD.keys()) for(const r of (await HFD.get(k)).filter(x=>x.status==="waiting")){
+      const m=r.msgs[0]; let s="", why="", stop=false;
+      try{ const c=new AbortController(), t=setTimeout(()=>c.abort(),30000);
+        const a=await fetch(HF.url,{method:"POST",credentials:"omit",signal:c.signal,headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:r.id,app:HF_APP,version:HF_VER,kind:r.kind,name:r.name,contact:r.contact,message:m.text,page:r.page,device:r.auto,picture:m.img||undefined})}).finally(()=>clearTimeout(t));
+        const j=await a.json().catch(()=>({})); if(a.ok&&j.ok) s="sent"; else if(a.status===400||a.status===413){ s="failed"; why=String(j.error||"It couldn't be sent.").slice(0,200); } else stop=true;
+      }catch(e){ stop=true; }
+      if(stop) return n; const L=await HFD.get(k), x=L.find(y=>y.id===r.id); if(x){ x.status=s; x.why=why; await HFD.put(k,L); n++; } }
+  return n; }
+async function hfFlushNow(){ const n=await hfFlush(); if(n&&me) hfLoad(true); return n; }
+window.addEventListener("online",()=>hfFlushNow()); setTimeout(hfFlushNow,4000); setInterval(hfFlushNow,15*60000);
 
 /* ---------- loading ---------- */
 async function hfLoad(quiet){ const who=hfWho(); if(!who||HF.busy) return; HF.busy=true;
@@ -14609,7 +14626,7 @@ const HF_GUIDE=[
  ["Data and privacy","How do I keep a copy of our data?","<p>Open Administration › Data and download the full backup. Your data is on this device only, so do this every week.</p>","#/admin/data","Open Data",()=>me.role==="org_admin",false],
  ["Data and privacy","How do I keep a copy of our data?","<p>Open Administration › Legal &amp; privacy to download everything from the cloud in one file, any time.</p>","#/admin/legal","Open Legal & privacy",()=>me.role==="org_admin",true],
  ["Data and privacy","Can OPP2C staff see our data?","<p>No. We see only what you write or attach in a request here. If we need to look at a problem with you, your administrator can make a <b>support code</b> in Administration › Legal &amp; privacy. It is read-only, ends after the hours you choose, and every visit is in the access log.</p>","","",null,true],
- ["Data and privacy","Can OPP2C staff see our data?","<p>No. Everything stays on this device. A request you write here also stays here until you send it yourself.</p>","","",null,false]];
+ ["Data and privacy","Can OPP2C staff see our data?","<p>No. Everything stays on this device. We get only what you write and send on this page.</p>","","",null,false]];
 function hfGuide(){ return HF_GUIDE.filter(g=>(g[6]===undefined||g[6]===hfCloud())&&(!g[5]||(()=>{ try{ return g[5](); }catch(e){ return false; } })())); }
 function hfGuideList(){ const q=HF.q.trim().toLowerCase(), W=q.split(/\s+/).filter(Boolean), L=hfGuide().filter(g=>{ const t=(g[0]+" "+g[1]+" "+g[2].replace(/<[^>]+>/g,"")).toLowerCase(); return W.every(w=>t.includes(w)); });
   if(!L.length) return `<div class="card empty"><p>No answer for “${esc(HF.q.trim())}”.</p><a class="btn primary" href="#/help/new">Ask us instead</a></div>`;
@@ -14618,58 +14635,65 @@ INPUT.hfQ=function(el){ HF.q=el.value; const b=$("#hflist"); if(b) b.innerHTML=h
 document.addEventListener("toggle",ev=>{ const d=ev.target; if(d&&d.dataset&&d.dataset.hq) HF.open[d.dataset.hq]=d.open; },true);
 
 /* ---------- pages ---------- */
-const HF_ST={saved:["Not sent yet","warn"],sent:["Sent","ok"],new:["Sent","info"],open:["We're on it","info"],answered:["Answered","ok"],closed:["Closed","off"]};
+const HF_ST={saved:["Not sent","warn"],waiting:["Waiting to send","warn"],failed:["Not sent","warn"],sent:["Sent","ok"],new:["Sent","info"],open:["We're on it","info"],answered:["Answered","ok"],closed:["Closed","off"]};
 function hfPill(r){ const s=HF_ST[r.status]||[r.status,"info"]; return `<span class="hfst ${s[1]}">${esc(s[0])}</span>`; }
 function hfTop(tab){ const n=hfNew(), t=(k,h,l)=>`<a class="${tab===k?"on":""}" href="${h}"${tab===k?' aria-current="page"':""}>${l}</a>`;
   return `<div class="page-h"><h1>Help and feedback</h1></div><div class="tabs">${t("guide","#/help","Guide")}${t("new","#/help/new","New request")}${t("mine","#/help/mine","My requests"+(n?` <span class="badge hfn">${n} new</span>`:""))}</div>`; }
 function hfView(parts){ const s=parts[1]||""; if(!hfDraft()) return ""; if(s==="new") return hfTop("new")+hfForm(); if(s==="mine") return hfTop("mine")+hfMine(); if(s==="r"){ const o=hfOne(parts[2]); return hfTop("mine")+o; }
   return hfTop("guide")+`<div class="hfwrap"><label class="l" for="hfq">Search the guide</label><input class="f" id="hfq" type="search" data-input="hfQ" value="${esc(HF.q)}" placeholder="For example: clock in"><div id="hflist">${hfGuideList()}</div></div>`; }
+/* name and contact: what they typed, else what they used last time, else (cloud) their sign-in */
+function hfMine0(k){ const d=hfDraft(); if(d[k]!=null) return d[k]; const r=HF.loadedFor===hfWho()&&(HF.list||[]).find(x=>x[k]); return r?r[k]:(HF.api.me?HF.api.me()[k]||"":""); }
+function hfReach(v){ v=String(v).trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)||(!/@/.test(v)&&v.replace(/\D/g,"").length>=7); }
 function hfForm(){ const d=hfDraft(), pg=d.page==null?HF.page:d.page, K=HF_KINDS[d.kind];
   return `<form class="card hfwrap hfform" data-submit="hfSend"><fieldset class="hfk"><legend class="l">What is it about?</legend>${Object.keys(HF_KINDS).map(k=>`<label class="${k===d.kind?"on":""}"><input type="radio" name="kind" value="${k}" data-change="hfKind" ${k===d.kind?"checked":""}><span aria-hidden="true">${HF_KINDS[k][0]}</span> ${esc(HF_KINDS[k][1])}</label>`).join("")}</fieldset>
+   <div class="hf2"><div><label class="l" for="hfn">Your name *</label><input class="f" id="hfn" maxlength="120" data-input="hfName" value="${esc(hfMine0("name"))}" autocomplete="name"></div>
+   <div><label class="l" for="hfc">Your email or phone *</label><input class="f" id="hfc" maxlength="200" data-input="hfContact" value="${esc(hfMine0("contact"))}" autocomplete="email" aria-describedby="hfch"><small class="muted" id="hfch">So we can answer you.</small></div></div>
    <label class="l" for="hft">Your message *</label><textarea class="f" id="hft" name="text" rows="6" maxlength="${HF_MAXTXT}" data-input="hfText" placeholder="${esc(K[2])}">${esc(d.text)}</textarea>
    <label class="l" for="hfp">Page you were on (optional)</label><input class="f" id="hfp" name="page" maxlength="80" data-input="hfPage" value="${esc(pg)}" autocomplete="off">
    <span class="l hfl">Picture (optional)</span><div>${hfPicBox("shot")}</div>
-   <p class="hfpriv">${hfCloud()?`<b>What we get:</b> your message, the page above and the picture if you add one, plus your sign-in email, company name and device type (${esc(hfAuto())}). Nothing else from your company is attached. We delete it 12 months after the last message, or as soon as you delete it.`:`<b>This version isn't connected to us.</b> Your request is kept on this device, and you then copy or email it yourself. It holds your message, the page above, the picture if you add one, and your device type (${esc(hfAuto())}). Nothing else is added.`}</p>
-   <div class="err" id="hferr" role="alert"></div><div class="row"><button class="btn primary" type="submit">${hfCloud()?"Send":"Save request"}</button></div></form>`; }
+   <p class="hfpriv"><b>What we get:</b> what you fill in here${hfCloud()?", your sign-in email and company name,":""} and your device type (${esc(hfAuto())}). Nothing else from your company is attached. It goes to OPP2C's server and is emailed to us through Resend, a mail service in the US. We delete it from the server 12 months after the last message.${hfCloud()?"":" With no connection, it waits on this device and is sent by itself later."}</p>
+   <div class="err" id="hferr" role="alert"></div><div class="row"><button class="btn primary" type="submit">Send</button></div></form>`; }
 CHANGE.hfKind=function(el){ hfDraft().kind=el.value; document.querySelectorAll(".hfk label").forEach(l=>l.classList.toggle("on",l.contains(el))); const t=$("#hft"); if(t) t.placeholder=HF_KINDS[el.value][2]; };
+INPUT.hfName=function(el){ hfDraft().name=el.value; }; INPUT.hfContact=function(el){ hfDraft().contact=el.value; };
 INPUT.hfText=function(el){ hfDraft().text=el.value; }; INPUT.hfPage=function(el){ hfDraft().page=el.value; }; INPUT.hfRText=function(el){ hfDraft().rtext=el.value; };
 document.addEventListener("submit",async ev=>{ const f=ev.target, k=f&&f.dataset&&f.dataset.submit; if(k!=="hfSend"&&k!=="hfReply") return; ev.preventDefault(); const d=hfDraft(), E=f.querySelector(".err"), b=f.querySelector("button[type=submit]"), who=hfWho(); if(b.disabled) return;
+  if(k==="hfSend"){ const stop=(t,id)=>{ E.textContent=t; $(id).focus(); }; if(!hfMine0("name").trim()) return stop("Type your name first.","#hfn"); if(!hfReach(hfMine0("contact"))) return stop("Type an email address or phone number we can reach you at.","#hfc"); }
   const text=String(k==="hfSend"?d.text:d.rtext).trim(); if(!text){ E.textContent="Write a few words first."; f.querySelector("textarea").focus(); return; }
-  E.textContent=""; b.disabled=true; const lbl=b.textContent; b.textContent=hfCloud()?"Sending…":"Saving…";
-  try{ let id; if(k==="hfSend"){ id=(await HF.api.create({kind:d.kind,text,page:String(d.page==null?HF.page:d.page).trim(),auto:hfAuto(),shot:d.shot})).id; if(who!==hfWho()) return; ui.hf=null; }
+  const name=k==="hfSend"?hfMine0("name").trim():"", contact=k==="hfSend"?hfMine0("contact").trim():"";
+  E.textContent=""; b.disabled=true; const lbl=b.textContent; b.textContent="Sending…";
+  try{ let id, st=""; if(k==="hfSend"){ ({id,status:st}=await HF.api.create({kind:d.kind,name,contact,text,page:String(d.page==null?HF.page:d.page).trim(),auto:hfAuto(),shot:d.shot})); if(d.from) await HF.api.del(d.from).catch(()=>{}); if(who!==hfWho()) return; ui.hf=null; }
     else{ id=f.dataset.id; await HF.api.reply(id,text,d.rshot); if(who!==hfWho()) return; d.rtext=""; d.rshot=null; }
     if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); HF.list=HF.list&&await HF.api.list().catch(()=>HF.list)||await HF.api.list(); HF.err="";
-    toast(hfCloud()?"Sent. The answer will show up under My requests.":"Saved. Now copy or email it to us."); go("#/help/r/"+id);
+    toast(hfCloud()?"Sent. The answer will show up under My requests.":st==="sent"?"Sent. We'll get back to you.":st==="failed"?"It couldn't be sent. Open it to see why.":"Couldn't reach us now. It's kept here and will be sent by itself.",st==="failed"); go("#/help/r/"+id);
   }catch(e){ b.disabled=false; b.textContent=lbl; E.textContent=e.message||"That didn't work. Try again."; } });
 function hfWait(){ if(HF.err) return `<div class="card"><p>${esc(HF.err)}</p><button class="btn" data-act="hfRetry">Try again</button></div>`; if(!HF.list) return `<div class="card empty">Loading…</div>`; return ""; }
 ACT.hfRetry=function(){ HF.err=""; HF.list=null; render(); hfLoad(); };
 function hfWhen(d){ return fdt(d); }
 function hfMine(){ const w=hfWait(); if(w) return w; const L=HF.list;
-  if(!L.length) return `<div class="card empty"><p><b>No requests yet.</b></p><p class="muted">Your questions and ideas show up here with our answers. Only you see them.</p><a class="btn primary" href="#/help/new">New request</a></div>`;
+  if(!L.length) return `<div class="card empty"><p><b>No requests yet.</b></p><p class="muted">Your questions and ideas show up here${hfCloud()?" with our answers":""}. Only you see them.</p><a class="btn primary" href="#/help/new">New request</a></div>`;
   return `<div class="card hflst"><ul>${L.map(r=>`<li><a href="#/help/r/${esc(r.id)}"><span class="hfi" aria-hidden="true">${(HF_KINDS[r.kind]||["❓"])[0]}</span><span class="hfm"><b>${esc(String((r.msgs[0]||{}).text||"").replace(/\s+/g," ").slice(0,110))}</b><small class="muted">No. ${r.no} · ${esc(hfWhen(r.at))}${r.msgs.length>1?` · ${r.msgs.length} messages`:""}</small></span>${r.unread?'<span class="badge">New answer</span>':""}${hfPill(r)}</a></li>`).join("")}</ul></div><p class="muted hfonly">Only you see this list${hfCloud()?". Your company's administrator doesn't.":" on this device."}</p>`; }
 function hfOne(id){ const w=hfWait(); if(w) return w; const r=HF.list.find(x=>x.id===id); if(!r) return `<div class="card empty"><p>That request isn't here.</p><a href="#/help/mine">My requests</a></div>`;
   const d=hfDraft(); if(d.rid!==id){ d.rid=id; d.rtext=""; d.rshot=null; }
   if(r.unread){ r.unread=false; if(HF.api.seen) HF.api.seen(id).catch(()=>{}); setTimeout(hfBadge,0); }
   setTimeout(()=>hfShots(r),0); const off=!hfCloud();
-  return `<div class="hfwrap"><p><a href="#/help/mine">‹ My requests</a></p><div class="card"><div class="row"><h2 class="hfh">${esc((HF_KINDS[r.kind]||["","Request"])[1])}</h2>${hfPill(r)}<div class="spacer"></div><span class="muted">No. ${r.no}</span></div>${r.page?`<p class="muted" style="margin:4px 0 0">Page: ${esc(r.page)}</p>`:""}
+  return `<div class="hfwrap"><p><a href="#/help/mine">‹ My requests</a></p><div class="card"><div class="row"><h2 class="hfh">${esc((HF_KINDS[r.kind]||["","Request"])[1])}</h2>${hfPill(r)}<div class="spacer"></div><span class="muted">No. ${r.no}</span></div>${r.contact?`<p class="muted" style="margin:4px 0 0">From: ${esc(r.name||"")}, ${esc(r.contact)}</p>`:""}${r.page?`<p class="muted" style="margin:4px 0 0">Page: ${esc(r.page)}</p>`:""}
    <div class="hfmsgs">${r.msgs.map(m=>`<div class="hfmsg${m.staff?" st":""}"><div class="muted">${m.staff?"OPP2C support":"You"} · ${esc(hfWhen(m.at))}</div><p>${esc(m.text)}</p>${m.shot?(HF.shots[m.id]?`<img src="${HF.shots[m.id]}" alt="Picture sent with this message">`:`<div class="muted" data-hfs="${esc(m.id)}">Loading picture…</div>`):""}</div>`).join("")}</div>
    ${off?hfSendCard(r):""}</div>
    ${off?"":`<form class="card hfform" data-submit="hfReply" data-id="${esc(r.id)}"><label class="l" for="hfr" style="margin-top:0">${r.status==="closed"?"Write again to reopen it":"Add a message"}</label><textarea class="f" id="hfr" rows="3" maxlength="${HF_MAXTXT}" data-input="hfRText">${esc(d.rtext)}</textarea><div style="margin-top:8px">${hfPicBox("rshot")}</div><div class="err" role="alert"></div><div class="row"><button class="btn primary" type="submit">Send</button>${r.status!=="closed"?`<button class="btn" type="button" data-act="hfClose" data-id="${esc(r.id)}">It's solved, close it</button>`:""}</div></form>`}
    <p><button class="btn ghost sm danger" data-act="hfDel" data-id="${esc(r.id)}">Delete this request</button></p></div>`; }
 async function hfShots(r){ let n=0; for(const m of r.msgs) if(m.shot&&!HF.shots[m.id]){ try{ const s=await HF.api.shot(r,m); if(s){ HF.shots[m.id]=s; n++; const b=document.querySelector(`[data-hfs="${m.id}"]`); if(b){ const i=new Image(); i.alt="Picture sent with this message"; i.src=s; b.replaceWith(i); } } }catch(e){ const b=document.querySelector(`[data-hfs="${m.id}"]`); if(b) b.textContent="The picture couldn't be loaded."; } } return n; }
 ACT.hfClose=async function(el){ try{ await HF.api.setStatus(el.dataset.id,"closed"); HF.list=await HF.api.list(); render(); toast("Closed. Thank you."); }catch(e){ toast(e.message,true); } };
-ACT.hfDel=function(el){ const id=el.dataset.id; confirmBox("Delete this request",hfCloud()?"It is deleted for you and for OPP2C support, with its messages and pictures. This can't be undone.":"It is deleted from this device. This can't be undone.","Delete",()=>{ (async()=>{ try{ await HF.api.del(id); HF.list=await HF.api.list(); toast("Deleted"); go("#/help/mine"); }catch(e){ toast(e.message,true); } })(); }); };
+ACT.hfDel=function(el){ const id=el.dataset.id; confirmBox("Delete this request",hfCloud()?"It is deleted here and from OPP2C's server, with its messages and pictures. The email we got about it may stay in our mailbox. This can't be undone.":"It is deleted from this device. If it was already sent, we keep our copy. This can't be undone.","Delete",()=>{ (async()=>{ try{ await HF.api.del(id); HF.list=await HF.api.list(); toast("Deleted"); go("#/help/mine"); }catch(e){ toast(e.message,true); } })(); }); };
 
-/* ---------- offline: the person sends it ---------- */
-function hfPlain(r){ return `OPP2C ${(HF_KINDS[r.kind]||["","request"])[1].toLowerCase()} (no. ${r.no})\n${hfWhen(r.at)}${r.page?"\nPage: "+r.page:""}${r.auto?"\nDevice: "+r.auto:""}\n\n${r.msgs.map(m=>m.text).join("\n\n")}${r.msgs.some(m=>m.shot)?"\n\n(A picture goes with this. Attach it to the message.)":""}`; }
-function hfSendCard(r){ const pic=r.msgs.some(m=>m.shot);
-  return `<div class="hfsend"><h3>Send it to us</h3><p class="muted">This version can't send by itself.${pic?" An email can't pick up the picture on its own, so download it and attach it.":""}${HF_CONTACT?"":" Send it to the person who gave you OPP2C."}</p><div class="row"><button class="btn primary" data-act="hfCopy" data-id="${esc(r.id)}">Copy text</button><button class="btn" data-act="hfMail" data-id="${esc(r.id)}">Open in email</button><button class="btn" data-act="hfFile" data-id="${esc(r.id)}">Download text</button>${pic?`<button class="btn" data-act="hfPicDl" data-id="${esc(r.id)}">Download picture</button>`:""}</div><label class="row hfdone"><input type="checkbox" data-change="hfSent" data-id="${esc(r.id)}" ${r.status==="sent"?"checked":""}> I sent it</label></div>`; }
+/* ---------- offline: where it stands ---------- */
 function hfGet(id){ return (HF.list||[]).find(r=>r.id===id); }
-ACT.hfCopy=async function(el){ const r=hfGet(el.dataset.id); if(!r) return; const ok=await copyText(hfPlain(r)); toast(ok?"Copied. Paste it into an email or message.":"Couldn't copy here. Use Download text.",!ok); };
-ACT.hfMail=function(el){ const r=hfGet(el.dataset.id); if(!r) return; const E=encodeURIComponent; const a=document.createElement("a"); a.href=`mailto:${HF_CONTACT}?subject=${E("OPP2C request no. "+r.no)}&body=${E(hfPlain(r).slice(0,1800))}`; document.body.appendChild(a); a.click(); a.remove(); };
-ACT.hfFile=function(el){ const r=hfGet(el.dataset.id); if(r) download(`opp2c-request-${r.no}.txt`,"text/plain",hfPlain(r)); };
-ACT.hfPicDl=async function(el){ const r=hfGet(el.dataset.id), m=r&&r.msgs.find(x=>x.shot); if(!m) return; const s=await HF.api.shot(r,m); if(!s) return; const a=document.createElement("a"); a.href=s; a.download=`opp2c-request-${r.no}.jpg`; document.body.appendChild(a); a.click(); a.remove(); };
-CHANGE.hfSent=async function(el){ try{ await HF.api.setStatus(el.dataset.id,el.checked?"sent":"saved"); HF.list=await HF.api.list(); render(); }catch(e){ toast(e.message,true); } };
+function hfSendCard(r){
+  if(r.status==="sent") return `<div class="hfsend"><p style="margin:0">We got it. We'll answer you at the contact you gave.</p></div>`;
+  if(r.status==="waiting") return `<div class="hfsend"><p style="margin:0 0 10px">We couldn't be reached yet. It's kept on this device and is sent by itself when there is a connection and OPP2C is open.</p><button class="btn primary" data-act="hfNow">Try now</button></div>`;
+  return `<div class="hfsend"><p style="margin:0 0 10px">${r.why?esc(r.why):"This request was saved before OPP2C could send by itself."}</p><button class="btn primary" data-act="hfAgain" data-id="${esc(r.id)}">Check it and send</button></div>`; }
+ACT.hfNow=async function(el){ el.disabled=true; const n=await hfFlush(); HF.list=await HF.api.list(); render(); toast(n?"Done.":"Still can't reach us. It will be sent by itself later.",!n); };
+/* back into the form, so name and contact can be added or corrected; the old one is replaced */
+ACT.hfAgain=async function(el){ const r=hfGet(el.dataset.id); if(!r) return; const m=r.msgs[0], d=hfDraft(); Object.assign(d,{kind:r.kind,text:r.msgs.map(x=>x.text).join("\n\n"),page:r.page||"",shot:m.img||null}); if(r.name) d.name=r.name; if(r.contact) d.contact=r.contact; d.from=r.id; go("#/help/new"); };
 
 /* ---------- where to find it ---------- */
 { const _pv=pageView; pageView=function(parts,q){ return parts[0]==="help"?hfView(parts):_pv.apply(this,arguments); }; }
@@ -16133,7 +16157,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     var d=document.createElement('div');d.id='opp2cDemoNote';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
     d.innerHTML='<div class="box"><h2>OPP2C demo: test build</h2><ul>'+
       '<li>This is a <b>test build</b> for trying the app. Please <b>don\'t enter real company data</b>.</li>'+
-      '<li>What you type stays in <b>this browser on this device</b>. Nothing is sent to OPP2C. If you use the weather or address search, that place is looked up with an outside weather or map service.</li>'+
+      '<li>What you type stays in <b>this browser on this device</b>. Nothing is sent to OPP2C, except a message you write and send under Help and feedback. If you use the weather or address search, that place is looked up with an outside weather or map service.</li>'+
       '<li>Clearing your browser data erases it. Other devices won\'t see it.</li>'+'</ul>'+
       '<button type="button">I understand, open the demo</button></div>';
     d.querySelector('button').onclick=function(){try{localStorage.setItem(KEY,'1')}catch(e){}d.remove()};

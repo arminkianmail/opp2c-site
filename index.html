@@ -32,16 +32,17 @@ section.in{padding:92px 0 0}.head p{color:var(--muted);max-width:40em;margin-top
 .tabs{display:flex;flex-wrap:wrap;gap:4px 26px;margin:28px 0 22px;border-bottom:1px solid var(--line)}.tabs button{border:0;background:none;padding:12px 0;min-height:46px;font:600 17px Plex,sans-serif;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}.tabs button[aria-selected=true]{color:var(--text);border-color:var(--amber)}
 .pane{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:48px;align-items:start}.pane h3{font-size:27px;font-weight:600}.pane ul{margin:16px 0 0;padding:0 0 0 19px;color:#33435A}.pane li{margin:8px 0}
 .pane img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}.pane .ph{background:var(--bg);border-radius:10px;display:grid;place-items:center;padding:28px}.pane .ph img{width:270px;border-radius:26px;border:7px solid var(--navy)}
-.train{background:var(--bg);margin-top:96px;padding:80px 0}.train .w{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:64px;align-items:start}.train .btn{margin-top:24px}
+.ent{background:var(--navy);color:#fff;margin-top:96px;padding:80px 0}.ent .w{display:grid;grid-template-columns:1fr minmax(380px,560px);gap:72px;align-items:start}.ent .lead{color:#D4E0EF;font-size:19px;margin-top:16px;max-width:32em}.ent ul{margin:26px 0 0;padding:0 0 0 19px;color:#D4E0EF}.ent li{margin:9px 0}.ent .mail{margin-top:26px;color:#D4E0EF}.ent .mail a{color:#fff}
+.ent+.train{margin-top:0}.train{background:var(--bg);margin-top:96px;padding:80px 0}.train .w{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:64px;align-items:start}.train .btn{margin-top:24px}
 .tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.tl li{display:grid;grid-template-columns:1fr 150px 48px;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.tl b{font-weight:600}.tl span{color:var(--muted);font-size:15.5px}.tl .n{text-align:right;font-variant-numeric:tabular-nums}
-@media (max-width:980px){.hero .w,.pane,.train .w{grid-template-columns:1fr;gap:34px}.hero{padding-top:18px}.pane{gap:22px}}
-@media (max-width:560px){.tabs{gap:0 16px}.tabs button{font-size:16px}form{padding:20px 18px}.two{grid-template-columns:1fr}.tl li{grid-template-columns:1fr 44px;gap:0 12px}.tl li span:nth-child(2){grid-row:2}.vid.nov{aspect-ratio:4/3}.next{display:none}section.in{padding-top:64px}.train{margin-top:64px;padding:56px 0}}
+@media (max-width:980px){.hero .w,.ent .w,.pane,.train .w{grid-template-columns:1fr;gap:34px}.hero{padding-top:18px}.pane{gap:22px}}
+@media (max-width:560px){.tabs{gap:0 16px}.tabs button{font-size:16px}form{padding:20px 18px}.two{grid-template-columns:1fr}.tl li{grid-template-columns:1fr 44px;gap:0 12px}.tl li span:nth-child(2){grid-row:2}.vid.nov{aspect-ratio:4/3}.next{display:none}section.in{padding-top:64px}.ent{margin-top:64px;padding:56px 0}.train{margin-top:64px;padding:56px 0}.ent+.train{margin-top:0}}
 </style>
 </head>
 <body>
 <header><div class="w">
   <a class="logo" href="/"><i></i>OPP2C</a>
-  <nav aria-label="Main"><a href="#watch">Demo video</a><a href="#inside">What's inside</a><a href="/training/">Training</a></nav>
+  <nav aria-label="Main"><a href="#watch">Demo video</a><a href="#inside">What's inside</a><a href="#enterprise">Enterprise</a><a href="/training/">Training</a></nav>
   <a class="btn login" href="https://app.opp2c.com/">Log in</a>
   <a class="btn try" href="https://app.opp2c.com/signup.html">Start free trial</a>
 </div></header>
@@ -61,7 +62,7 @@ section.in{padding:92px 0 0}.head p{color:var(--muted);max-width:40em;margin-top
   <div id="demo">
     <form id="f" novalidate>
       <h2>Prefer to see it first?</h2>
-      <p class="sub">Request a demo. Tell us who you are and we'll contact you to set a time.</p>
+      <p class="sub">Request a demo. Tell us who you are and we'll contact you to set a time. Enterprise? <a href="#enterprise">Pick a day and time</a>.</p>
       <label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="120" required>
       <div class="two">
         <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
@@ -72,11 +73,11 @@ section.in{padding:92px 0 0}.head p{color:var(--muted);max-width:40em;margin-top
       <select id="industry" name="industry" required><option value="">Choose one</option><option>Construction</option><option>Electrical, mechanical or plumbing</option><option>Landscaping and outdoor work</option><option>Environmental services</option><option>Engineering or consulting</option><option>Equipment rental</option><option>Field service and maintenance</option><option>Property and facilities</option><option>Manufacturing</option><option>Transportation and logistics</option><option>Other</option></select>
       <label for="note">What would you like to see? <span>(optional)</span></label><textarea id="note" name="note" maxlength="1000" rows="2"></textarea>
       <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-      <p class="err" id="err" role="alert"></p>
+      <p class="err" role="alert"></p>
       <button class="btn">Request a demo</button>
       <p class="fine">We use these details only to contact you about OPP2C and delete them 12 months after our last contact. To have them deleted sooner, email <a href="mailto:akian@opp2c.com">akian@opp2c.com</a>.</p>
     </form>
-    <div class="done" id="done" tabindex="-1" hidden><h2>Request sent</h2><p id="donet"></p></div>
+    <div class="done" tabindex="-1" hidden><h2>Request sent</h2><p></p></div>
   </div>
 </div></div>
 
@@ -86,6 +87,42 @@ section.in{padding:92px 0 0}.head p{color:var(--muted);max-width:40em;margin-top
   <div class="head"><h2>What's inside</h2><p>Each person sees what matters to their work. The screens show a sample construction company.</p></div>
   <div class="tabs" role="tablist" aria-label="Parts of OPP2C"></div>
   <div class="pane" id="pane" role="tabpanel"></div>
+</div></section>
+
+<section class="ent" id="enterprise"><div class="w">
+  <div>
+    <h2>For enterprises</h2>
+    <p class="lead">Contact us and pick a day. We'll show OPP2C to your team live, and answer the questions of the people who will use it.</p>
+    <ul>
+      <li>Several companies in one account, each with its own currency</li>
+      <li>Access by role, by team or for one person</li>
+      <li>Sign-off steps you build yourself, with limits by amount</li>
+      <li>Two-step sign-in for the people who want it</li>
+    </ul>
+    <p class="mail">Rather write? <a href="mailto:akian@opp2c.com">akian@opp2c.com</a></p>
+  </div>
+  <div>
+    <form id="ef" novalidate>
+      <h2>Schedule a demo</h2>
+      <div class="two">
+        <div><label for="e-name">Your name</label><input id="e-name" name="name" autocomplete="name" maxlength="120" required></div>
+        <div><label for="e-company">Company name</label><input id="e-company" name="company" autocomplete="organization" maxlength="160" required></div>
+        <div><label for="e-email">Email</label><input id="e-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+        <div><label for="e-phone">Phone</label><input id="e-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
+        <div><label for="e-industry">Industry</label><select id="e-industry" name="industry" required></select></div>
+        <div><label for="e-people">People in your company</label><select id="e-people" name="people" required><option value="">Choose one</option><option>Up to 50</option><option>51 to 200</option><option>201 to 500</option><option>501 to 1,000</option><option>More than 1,000</option></select></div>
+        <div><label for="e-day">Day <span>(optional)</span></label><input id="e-day" name="day" type="date"></div>
+        <div><label for="e-time">Time</label><select id="e-time" name="time"><option>Any time</option><option value="9 to 12">9 AM to 12 PM</option><option value="12 to 3">12 to 3 PM</option><option value="3 to 5">3 to 5 PM</option></select></div>
+      </div>
+      <p class="fine" id="zone" hidden></p>
+      <label for="e-note">What would you like to see? <span>(optional)</span></label><textarea id="e-note" name="note" maxlength="1000" rows="2"></textarea>
+      <div class="hp" aria-hidden="true"><label for="e-website">Leave this empty</label><input id="e-website" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="err" role="alert"></p>
+      <button class="btn">Request a demo</button>
+      <p class="fine">We use these details only to contact you about OPP2C and delete them 12 months after our last contact. To have them deleted sooner, email <a href="mailto:akian@opp2c.com">akian@opp2c.com</a>.</p>
+    </form>
+    <div class="done" tabindex="-1" hidden><h2>Request sent</h2><p></p></div>
+  </div>
 </div></section>
 
 <section class="train" id="training"><div class="w">
@@ -126,27 +163,37 @@ section.in{padding:92px 0 0}.head p{color:var(--muted);max-width:40em;margin-top
 
   V.training.filter(v => v.set === "By role").forEach(v => $("tl").append(el("li", {}, el("b", {}, v.title), el("span", {}, v.who), el("span", { className: "n" }, v.time))));
 
-  // the form
-  const F = $("f"), err = $("err"), ph = $("phone");
-  ph.addEventListener("blur", () => { let d = ph.value.replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); if (d.length === 10 && /^(\+?1)?[\s\d().-]+$/.test(ph.value)) ph.value = `(${d.slice(0, 3)})${d.slice(3, 6)}-${d.slice(6)}`; });
-  const checks = [["name", v => v, "Enter your name."], ["email", v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Check the email address."], ["phone", v => v.replace(/\D/g, "").length >= 7, "Check the phone number."], ["company", v => v, "Enter your company name."], ["industry", v => v, "Pick your industry."]];
-  F.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));
-  F.addEventListener("submit", async e => {
-    e.preventDefault(); err.textContent = "";
-    const b = Object.fromEntries(new FormData(F));
-    const wrong = checks.filter(([k, ok]) => { const w = !ok(b[k].trim()); w ? $(k).setAttribute("aria-invalid", "true") : $(k).removeAttribute("aria-invalid"); return w; });
-    if (wrong.length) { err.textContent = wrong[0][2]; $(wrong[0][0]).focus(); return; }
-    const go = F.querySelector("button"); go.disabled = true; go.textContent = "Sending…";
-    try {
-      const r = await fetch(API + "/api/demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(r.status < 500 && j.error || "");
-      F.hidden = true; $("donet").textContent = "Thank you, " + b.name.trim() + ". We'll contact you at " + b.email.trim() + " to set a time."; $("done").hidden = false; $("done").focus();
-    } catch (x) {
-      err.textContent = x.message && !(x instanceof TypeError) ? x.message : "Your request wasn't sent. Try again, or email akian@opp2c.com.";
-    }
-    go.disabled = false; go.textContent = "Request a demo";
-  });
+  // the forms: a short one at the top, and one for enterprises with a day and time
+  const E = $("ef"), day = $("e-day"), iso = n => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
+  $("e-industry").append(...[...$("industry").options].map(o => o.cloneNode(true)));
+  day.min = iso(1); day.max = iso(365);
+  let zone = ""; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (x) {}
+  if (zone) { $("zone").textContent = "Your time zone, " + zone.replace(/_/g, " ") + ", is sent with the request."; $("zone").hidden = false; }
+  const NEED = [["name", v => v, "Enter your name."], ["company", v => v, "Enter your company name."], ["email", v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Check the email address."], ["phone", v => v.replace(/\D/g, "").length >= 7, "Check the phone number."], ["industry", v => v, "Pick your industry."]];
+  const BIG = [...NEED, ["people", v => v, "Pick the number of people."], ["day", v => !day.validity.badInput && (!v || (v >= day.min && v <= day.max)), "Pick a day from tomorrow on, within a year."]];
+  function wire(F, checks, extra, after) {
+    const err = F.querySelector(".err"), done = F.nextElementSibling, go = F.querySelector("button"), ph = F.elements.phone;
+    ph.addEventListener("blur", () => { let d = ph.value.replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); if (d.length === 10 && /^(\+?1)?[\s\d().-]+$/.test(ph.value)) ph.value = `(${d.slice(0, 3)})${d.slice(3, 6)}-${d.slice(6)}`; });
+    F.addEventListener("input", e => { e.target.removeAttribute("aria-invalid"); err.textContent = ""; });
+    F.addEventListener("submit", async e => {
+      e.preventDefault(); err.textContent = "";
+      const b = Object.fromEntries(new FormData(F));
+      const wrong = checks.filter(([k, ok]) => { const w = !ok(b[k].trim()), i = F.elements[k]; w ? i.setAttribute("aria-invalid", "true") : i.removeAttribute("aria-invalid"); return w; });
+      if (wrong.length) { err.textContent = wrong[0][2]; F.elements[wrong[0][0]].focus(); return; }
+      go.disabled = true; go.textContent = "Sending…";
+      try {
+        const r = await fetch(API + "/api/demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...b, ...extra }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(r.status < 500 && j.error || "");
+        F.hidden = true; done.querySelector("p").textContent = "Thank you, " + b.name.trim() + ". We'll contact you at " + b.email.trim() + " to " + after + "."; done.hidden = false; done.focus();
+      } catch (x) {
+        err.textContent = x.message && !(x instanceof TypeError) ? x.message : "Your request wasn't sent. Try again, or email akian@opp2c.com.";
+      }
+      go.disabled = false; go.textContent = "Request a demo";
+    });
+  }
+  wire($("f"), NEED, {}, "set a time");
+  wire(E, BIG, { plan: "enterprise", zone, from: "site" }, "confirm the day and time");
 })();
 </script>
 </body>
